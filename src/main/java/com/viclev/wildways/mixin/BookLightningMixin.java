@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import com.viclev.wildways.EnchantedBookSources;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.LightningBolt;
@@ -18,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class BookLightningMixin {
 	@Inject(method = "thunderHit", at = @At("HEAD"), cancellable = true)
 	private void wildways$channelingBook(ServerLevel level, LightningBolt lightning, CallbackInfo ci) {
-		if (!((Object) this instanceof ItemEntity item) || !item.getItem().is(Items.BOOK)
+		if (!WildwaysFeature.ENCHANTING.enabled() || !((Object) this instanceof ItemEntity item) || !item.getItem().is(Items.BOOK)
 			|| item.entityTags().contains("wildways:channeling_from_lightning")) {
 			return;
 		}

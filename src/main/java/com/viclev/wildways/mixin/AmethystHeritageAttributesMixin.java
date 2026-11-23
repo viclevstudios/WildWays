@@ -4,6 +4,7 @@ import com.viclev.wildways.ModItems;
 import com.viclev.wildways.ProgressionItems;
 import com.viclev.wildways.ProgressionMaterials;
 import com.viclev.wildways.Wildways;
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.tags.ItemTags;
@@ -51,7 +52,7 @@ public abstract class AmethystHeritageAttributesMixin {
 				consumer.accept(Attributes.ATTACK_DAMAGE, wildways$attackDamagePenalty(stack, penalties));
 			}
 			if (ProgressionItems.hasVolcaniteHeritage(stack)
-				|| ModItems.VOLCANITE_TOOLS.contains(stack.getItem())) {
+				|| (WildwaysFeature.VOLCANITE.enabled() && ModItems.VOLCANITE_TOOLS.contains(stack.getItem()))) {
 				consumer.accept(Attributes.BLOCK_INTERACTION_RANGE, new AttributeModifier(Wildways.id("volcanite_tool_block_range"),
 					ProgressionMaterials.VOLCANITE_RANGE_PER_PIECE, AttributeModifier.Operation.ADD_VALUE));
 			}

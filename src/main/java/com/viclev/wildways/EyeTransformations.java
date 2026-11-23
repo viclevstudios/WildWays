@@ -75,6 +75,7 @@ public final class EyeTransformations {
 	}
 
 	public static void transformWithConduit(ServerLevel level, ItemEntity eye) {
+		if (!WildwaysFeature.END.enabled()) return;
 		eye.setItem(eye.getItem().transmuteCopy(ModItems.EYE_OF_WATER));
 		Vec3 center = eye.position().add(0, 0.15, 0);
 		for (int i = 0; i < 12; i++) {
@@ -107,14 +108,15 @@ public final class EyeTransformations {
 
 	public static int tickItem(ServerLevel level, ItemEntity eye, int warmup) {
 		var stack = eye.getItem();
-		if (stack.is(ModItems.EYE_OF_VOLCANITE)) {
+		if (stack.is(ModItems.EYE_OF_VOLCANITE)
+			&& ((WildwaysFeature.END.enabled() && WildwaysFeature.VOLCANITE.enabled()) || eye.hasAttached(VOLCANITE_RISE))) {
 			tickVolcaniteRise(level, eye);
 			return 0;
 		}
 		if (eye.hasAttached(VOLCANITE_RISE)) {
 			eye.removeAttached(VOLCANITE_RISE);
 		}
-		if (!stack.is(Items.ENDER_EYE)) {
+		if (!WildwaysFeature.END.enabled() || !stack.is(Items.ENDER_EYE)) {
 			return 0;
 		}
 		BlockPos sulfur = findSulfurBelow(level, eye.blockPosition());

@@ -24,6 +24,7 @@ final class CollectorQuests {
 	}
 
 	static void checkInventory(ServerPlayer player) {
+		if (!WildwaysFeature.END.enabled()) return;
 		var advancements = player.getAdvancements();
 		AdvancementHolder quest = player.level().getServer().getAdvancements().get(COLLECTION);
 		if (quest == null) {
@@ -35,6 +36,7 @@ final class CollectorQuests {
 		}
 
 		int count = Math.min(REQUIRED_EYES, countEyes(player.getInventory()));
+		if (count >= PortalEyeManager.requiredDistinctEyes()) count = REQUIRED_EYES;
 		for (int step = 1; step <= count; step++) {
 			String criterion = "eyes_" + step;
 			var completed = progress.getCriterion(criterion);

@@ -42,7 +42,7 @@ public final class FishingMinigame {
 			}
 		});
 		UseItemCallback.EVENT.register((player, level, hand) -> {
-			if (player instanceof ServerPlayer serverPlayer && !player.isSpectator()
+			if (WildwaysConfig.FISHING_MINIGAME.get() && player instanceof ServerPlayer serverPlayer && !player.isSpectator()
 				&& player.fishing != null && player.getItemInHand(hand).is(Items.FISHING_ROD)
 				&& ServerPlayNetworking.canSend(serverPlayer, Start.TYPE)
 				&& ((Hook) player.fishing).wildways$startRound(serverPlayer, hand)) {

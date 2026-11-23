@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.viclev.wildways.PlantBlocks;
 import com.viclev.wildways.PlantGrowth;
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
@@ -44,7 +45,7 @@ abstract class PlantHoeMixin {
 		if (context.getClickedFace() == Direction.DOWN) return result;
 
 		BlockState tilled;
-		if (before.is(PlantBlocks.COMPOST) && level.isEmptyBlock(pos.above())) {
+		if (WildwaysFeature.COMPOST.enabled() && before.is(PlantBlocks.COMPOST) && level.isEmptyBlock(pos.above())) {
 			tilled = PlantBlocks.COMPOST_FARMLAND.defaultBlockState().setValue(PlantGrowth.TILLAGE, tier);
 		} else if (before.hasProperty(PlantGrowth.TILLAGE) && before.getValue(PlantGrowth.TILLAGE) != tier) {
 			tilled = before.setValue(PlantGrowth.TILLAGE, tier);

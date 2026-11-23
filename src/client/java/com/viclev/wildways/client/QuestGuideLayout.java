@@ -47,7 +47,7 @@ final class QuestGuideLayout {
 		positionBranches(left, -1, -leftRows * ROW / 2, children, positions);
 		return new Chapter(positions, quests.stream().map(quest -> {
 			Point parent = quest.parent() == null ? ROOT : positions.get(quest.parent());
-			return branch(parent, positions.get(quest.id()), quest.id());
+			return branch(parent, positions.get(quest.id()), quest);
 		}).toList());
 	}
 
@@ -68,7 +68,7 @@ final class QuestGuideLayout {
 	private static Chapter end(List<Quest> quests) {
 		Map<String, Point> positions = new HashMap<>();
 		List<Edge> links = new ArrayList<>();
-		List<Quest> eyes = quests.stream().filter(quest -> !quest.id().equals("collect_portal_eyes") && quest.parent() == null).toList();
+		List<Quest> eyes = quests.stream().filter(quest -> !quest.id().equals("collect_portal_eyes") && !quest.id().equals("activate_end_portal")).toList();
 		int upperCount = (eyes.size() + 1) / 2;
 		for (int i = 0; i < eyes.size(); i++) {
 			boolean upper = i < upperCount;
@@ -76,16 +76,21 @@ final class QuestGuideLayout {
 			int column = upper ? i : i - upperCount;
 			int y = upper ? -104 : 104;
 			Point point = new Point((2 * column - count + 1) * 50, y);
-			String id = eyes.get(i).id();
-			positions.put(id, point);
-			links.add(new Edge(id, List.of(ROOT, new Point(0, y / 2), new Point(point.x, y / 2), point)));
+			Quest eye = eyes.get(i);
+			positions.put(eye.id(), point);
+			links.add(new Edge(eye, List.of(ROOT, new Point(0, y / 2), new Point(point.x, y / 2), point)));
 		}
 		Point collection = new Point(COLUMN + 24, 0);
 		Point portal = new Point(2 * COLUMN + 24, 0);
-		positions.put("collect_portal_eyes", collection);
-		positions.put("activate_end_portal", portal);
-		links.add(branch(ROOT, collection, "collect_portal_eyes"));
-		links.add(branch(collection, portal, "activate_end_portal"));
+		for (Quest quest : quests) {
+			if (quest.id().equals("collect_portal_eyes")) {
+				positions.put(quest.id(), collection);
+				links.add(branch(ROOT, collection, quest));
+			} else if (quest.id().equals("activate_end_portal")) {
+				positions.put(quest.id(), portal);
+				links.add(branch(quest.parent() == null ? ROOT : collection, portal, quest));
+			}
+		}
 		return new Chapter(positions, links);
 	}
 
@@ -97,25 +102,25 @@ final class QuestGuideLayout {
 			"summon_wither", new Point(2 * COLUMN, 0),
 			"defeat_wither", new Point(3 * COLUMN, 0)
 		);
+		List<Quest> skulls = quests.stream().filter(quest -> quest.id().startsWith("find_")).toList();
 		List<Edge> edges = new ArrayList<>();
 		for (Quest quest : quests) {
 			Point point = positions.get(quest.id());
-			if (quest.parent() == null) {
-				edges.add(branch(ROOT, point, quest.id()));
-				edges.add(branch(point, positions.get("summon_wither"), "summon_wither"));
-			} else if (quest.id().equals("defeat_wither")) {
-				edges.add(branch(positions.get(quest.parent()), point, quest.id()));
+			if (quest.id().equals("summon_wither") && !skulls.isEmpty()) {
+				for (Quest skull : skulls) edges.add(branch(positions.get(skull.id()), point, quest));
+			} else {
+				edges.add(branch(quest.parent() == null ? ROOT : positions.get(quest.parent()), point, quest));
 			}
 		}
 		return new Chapter(positions, edges);
 	}
 
-	private static Edge branch(Point from, Point to, String id) {
+	private static Edge branch(Point from, Point to, Quest target) {
 		int split = (from.x + to.x) / 2;
-		return new Edge(id, List.of(from, new Point(split, from.y), new Point(split, to.y), to));
+		return new Edge(target, List.of(from, new Point(split, from.y), new Point(split, to.y), to));
 	}
 
 	record Point(int x, int y) {}
-	record Edge(String target, List<Point> points) {}
+	record Edge(Quest target, List<Point> points) {}
 	record Chapter(Map<String, Point> positions, List<Edge> edges) {}
 }

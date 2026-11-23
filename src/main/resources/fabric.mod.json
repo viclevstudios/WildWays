@@ -19,6 +19,9 @@
 		"client": [
 			"com.viclev.wildways.client.WildwaysClient"
 		],
+		"modmenu": [
+			"com.viclev.wildways.client.WildwaysModMenu"
+		],
 		"fabric-datagen": [
 			"com.viclev.wildways.client.WildwaysDataGenerator"
 		]

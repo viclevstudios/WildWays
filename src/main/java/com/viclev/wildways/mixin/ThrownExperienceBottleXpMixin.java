@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -16,6 +17,6 @@ public abstract class ThrownExperienceBottleXpMixin {
 		index = 3
 	)
 	private int wildways$doubleExperienceBottleReward(int xp) {
-		return xp * 2;
+		return WildwaysConfig.DOUBLE_EXPERIENCE_BOTTLES.get() ? xp * 2 : xp;
 	}
 }

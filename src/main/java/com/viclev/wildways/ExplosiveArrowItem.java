@@ -16,11 +16,11 @@ public class ExplosiveArrowItem extends ArrowItem {
 
 	@Override
 	public AbstractArrow createArrow(Level level, ItemStack stack, LivingEntity shooter, ItemStack weapon) {
-		return new ExplosiveArrowEntity(level, shooter, stack, weapon);
+		return WildwaysFeature.ARROWS.enabled() ? new ExplosiveArrowEntity(level, shooter, stack, weapon) : super.createArrow(level, stack, shooter, weapon);
 	}
 
 	@Override
 	public Projectile asProjectile(Level level, Position position, ItemStack stack, Direction direction) {
-		return new ExplosiveArrowEntity(level, position, stack);
+		return WildwaysFeature.ARROWS.enabled() ? new ExplosiveArrowEntity(level, position, stack) : super.asProjectile(level, position, stack, direction);
 	}
 }

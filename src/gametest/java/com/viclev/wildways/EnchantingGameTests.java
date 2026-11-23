@@ -1,5 +1,6 @@
 package com.viclev.wildways;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -14,6 +15,7 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Unit;
@@ -31,6 +33,7 @@ import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -129,6 +132,54 @@ public class EnchantingGameTests {
 	}
 
 	@GameTest
+	public void twoPlayersCanOnlyTakeOneAnvilResult(GameTestHelper helper) {
+		helper.setBlock(TABLE.below(), Blocks.STONE);
+		helper.setBlock(TABLE, Blocks.ANVIL);
+		var access = ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(TABLE));
+		Player first = this.player(helper, 5);
+		Player second = this.player(helper, 5);
+		AnvilMenu a = new AnvilMenu(1, first.getInventory(), access);
+		AnvilMenu b = new AnvilMenu(2, second.getInventory(), access);
+		a.getSlot(0).set(new ItemStack(Items.NAME_TAG));
+		a.setItemName("First");
+		b.setItemName("Second");
+		var original = helper.getLevel().getBlockEntity(helper.absolutePos(TABLE));
+		helper.setBlock(TABLE, Blocks.CHIPPED_ANVIL);
+		helper.assertTrue(helper.getLevel().getBlockEntity(helper.absolutePos(TABLE)) == original,
+			"Anvil wear must keep the shared inventory and its open viewers");
+		helper.assertTrue(a.getSlot(2).getItem().getHoverName().getString().equals("First")
+			&& b.getSlot(2).getItem().getHoverName().getString().equals("Second"), "Each viewer must keep their own rename");
+		b.clicked(2, 0, ContainerInput.PICKUP, second);
+		helper.assertTrue(b.getCarried().is(Items.NAME_TAG) && !a.getSlot(0).hasItem() && !a.getSlot(2).hasItem(),
+			"Taking the name tag must immediately invalidate the other result");
+		helper.assertTrue(a.quickMoveStack(first, 2).isEmpty(), "The other viewer cannot take the result again");
+		b.removed(second);
+		a.removed(first);
+		helper.succeed();
+	}
+
+	@GameTest
+	public void twoPlayersShareRuneInputsAndCannotTakeTheSameResult(GameTestHelper helper) {
+		Player first = this.player(helper, 1);
+		Player second = this.player(helper, 1);
+		var a = this.table(helper, first, 0);
+		var access = ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(TABLE));
+		var b = new WildwaysEnchantingMenu(2, second.getInventory(), access);
+		this.inputs(helper, a, Enchantments.EFFICIENCY, 1);
+		helper.assertTrue(b.getSlot(5).hasItem(), "The second viewer must see a result as soon as all inputs are present");
+		helper.assertTrue(b.quickMoveStack(second, 5).is(Items.DIAMOND_PICKAXE), "The second player can take the tool");
+		a.clicked(5, 0, ContainerInput.PICKUP, first);
+		helper.assertTrue(a.getCarried().isEmpty() && !a.getSlot(0).hasItem() && !a.getSlot(5).hasItem()
+			&& first.experienceLevel == 1 && second.experienceLevel == 0, "Only one player may receive and pay for the tool");
+		b.removed(second);
+		a.removed(first);
+		var reopened = new WildwaysEnchantingMenu(3, first.getInventory(), access);
+		helper.assertTrue(!reopened.getSlot(0).hasItem() && reopened.getSlot(1).getItem().getCount() == 7
+			&& reopened.getSlot(3).getItem().getCount() == 7, "Closing either menu must preserve the final shared inputs");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void partialGapBlocksDoNotBlockBookshelves(GameTestHelper helper) {
 		this.table(helper, this.player(helper, 0), 0);
 		BlockPos offset = new BlockPos(2, 0, 0);
@@ -170,15 +221,19 @@ public class EnchantingGameTests {
 		this.inputs(helper, menu, Enchantments.EFFICIENCY, 4);
 		menu.getSlot(4).set(new ItemStack(EnchantingItems.CATALYST));
 		helper.assertTrue(menu.getSlot(5).hasItem() && menu.experienceCost() == 2, "The universal catalyst must halve rune 4's cost");
-		for (int tier : new int[]{1, 2, 3, 5}) {
+		for (int tier : new int[]{1, 2, 3, 4, 5}) {
 			menu.getSlot(0).set(new ItemStack(Items.DIAMOND_PICKAXE));
 			menu.getSlot(3).set(new ItemStack(EnchantingItems.RUNES.get(tier - 1), 8));
 			helper.assertTrue(menu.getSlot(5).hasItem(), "Valid catalyst recipe must be ready");
 			menu.clicked(5, 0, ContainerInput.PICKUP, player);
 			menu.setCarried(ItemStack.EMPTY);
+			if (tier < 5) {
+				helper.assertTrue(menu.getSlot(4).hasItem() && menu.getSlot(4).getItem().getDamageValue() == tier - 1,
+					"The catalyst should spend a charge only when a level is saved");
+			}
 		}
-		helper.assertTrue(player.experienceLevel == 13, "Runes 1, 2, 3 and 5 must cost 1, 1, 2 and 3 levels with the same catalyst");
-		helper.assertFalse(menu.getSlot(4).hasItem(), "Catalyst must break on its fourth use");
+		helper.assertTrue(player.experienceLevel == 11, "Runes 1 to 5 must cost 1, 1, 2, 2 and 3 levels with the same catalyst");
+		helper.assertFalse(menu.getSlot(4).hasItem(), "Catalyst must break on its fourth discounted use");
 		helper.succeed();
 	}
 
@@ -377,12 +432,23 @@ public class EnchantingGameTests {
 	}
 
 	@GameTest
-	public void booksHaveNoLevelsButEquipmentRetainsThem(GameTestHelper helper) {
+	public void bookLevelsAndTooltipsFollowRuneEnchanting(GameTestHelper helper) {
+		var efficiency = this.enchantment(helper, Enchantments.EFFICIENCY);
+		boolean runeBooks = WildwaysFeature.ENCHANTING.enabled();
 		ItemStack book = this.book(helper, Enchantments.EFFICIENCY, 5);
-		helper.assertTrue(book.get(DataComponents.STORED_ENCHANTMENTS).getLevel(this.enchantment(helper, Enchantments.EFFICIENCY)) == 1, "Generated books must store a generic recipe");
+		helper.assertValueEqual(book.get(DataComponents.STORED_ENCHANTMENTS).getLevel(efficiency), runeBooks ? 1 : 5, "Generated book level");
+		var levels = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+		levels.set(efficiency, 4);
+		EnchantmentHelper.setEnchantments(book, levels.toImmutable());
+		var stored = book.get(DataComponents.STORED_ENCHANTMENTS);
+		helper.assertValueEqual(stored.getLevel(efficiency), runeBooks ? 1 : 4, "Assigned book level");
+		var lines = new ArrayList<Component>();
+		stored.addToTooltip(Item.TooltipContext.EMPTY, lines::add, TooltipFlag.NORMAL, book);
+		String expectedName = (runeBooks ? efficiency.value().description() : Enchantment.getFullname(efficiency, 4)).getString();
+		helper.assertValueEqual(lines.getFirst().getString(), expectedName, "Book tooltip");
 		ItemStack tool = new ItemStack(Items.DIAMOND_PICKAXE);
-		tool.enchant(this.enchantment(helper, Enchantments.EFFICIENCY), 5);
-		helper.assertTrue(EnchantmentHelper.getItemEnchantmentLevel(this.enchantment(helper, Enchantments.EFFICIENCY), tool) == 5, "Equipment must retain its actual enchantment level");
+		tool.enchant(efficiency, 5);
+		helper.assertValueEqual(EnchantmentHelper.getItemEnchantmentLevel(efficiency, tool), 5, "Equipment level");
 		helper.succeed();
 	}
 
@@ -625,8 +691,10 @@ public class EnchantingGameTests {
 			villager.setVillagerData(villager.getVillagerData()
 				.withProfession(helper.getLevel().registryAccess(), profession).withLevel(5));
 			int before = villager.getOffers().size();
-			Item equipment = profession.equals(VillagerProfession.TOOLSMITH) ? ProgressionItems.AMETHYST_PICKAXE
-				: profession.equals(VillagerProfession.WEAPONSMITH) ? ProgressionItems.AMETHYST_SWORD : null;
+			boolean amethyst = WildwaysFeature.AMETHYST.enabled();
+			Item equipment = profession.equals(VillagerProfession.TOOLSMITH) ? (amethyst ? ProgressionItems.AMETHYST_PICKAXE : Items.DIAMOND_PICKAXE)
+				: profession.equals(VillagerProfession.WEAPONSMITH) ? (amethyst ? ProgressionItems.AMETHYST_SWORD : Items.DIAMOND_SWORD) : null;
+			if (equipment != null) villager.getOffers().getLast().increaseUses();
 			UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, villager, null);
 			helper.assertTrue(villager.getOffers().size() == before + (equipment == null ? 0 : 1), "The master book must keep smith equipment available");
 			helper.assertTrue(villager.getOffers().stream().anyMatch(offer ->
@@ -634,6 +702,7 @@ public class EnchantingGameTests {
 					.getLevel(this.enchantment(helper, target)) == 1), "The guaranteed master book must be present");
 			if (equipment != null) {
 				MerchantOffer equipmentOffer = villager.getOffers().stream().filter(offer -> offer.getResult().is(equipment)).findFirst().orElseThrow();
+				helper.assertValueEqual(equipmentOffer.getUses(), 1, "Adding a book must preserve the previous equipment sale");
 				helper.assertFalse(equipmentOffer.getResult().getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).isEmpty(),
 					"A master smith must still sell enchanted equipment");
 				// Simulate an existing master whose equipment was replaced by the guaranteed book.
@@ -647,9 +716,14 @@ public class EnchantingGameTests {
 		WanderingTrader trader = helper.spawn(EntityTypes.WANDERING_TRADER, new BlockPos(3, 2, 3));
 		int before = trader.getOffers().size();
 		UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, trader, null);
-		helper.assertTrue(trader.getOffers().size() == before + 2, "The wanderer must add a book and one exploration offer");
-		helper.assertTrue(trader.getOffers().get(before).getResult().is(Items.ENCHANTED_BOOK), "The book offer must remain available");
-		MerchantOffer exploration = trader.getOffers().get(before + 1);
+		boolean hasBooks = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+			.get(EnchantedBookSources.GENERAL_BOOKS).filter(tag -> tag.size() > 0).isPresent();
+		int explorationIndex = before + (hasBooks ? 1 : 0);
+		helper.assertValueEqual(trader.getOffers().size(), explorationIndex + 1, "The wanderer must add all available offers");
+		helper.assertTrue(trader.entityTags().contains("wildways:wandering_book_offer") == hasBooks,
+			"An empty book pool must allow a retry after a datapack reload");
+		if (hasBooks) helper.assertTrue(trader.getOffers().get(before).getResult().is(Items.ENCHANTED_BOOK), "Book offer");
+		MerchantOffer exploration = trader.getOffers().get(explorationIndex);
 		int price = exploration.getBaseCostA().getCount();
 		boolean validResult = exploration.getResult().is(ModItems.BIOME_COMPASS) ? price == 20
 			: StructureMaps.isTradeMap(exploration.getResult()) && exploration.getResult().has(DataComponents.MAP_ID) && price >= 12 && price <= 20;
@@ -657,16 +731,16 @@ public class EnchantingGameTests {
 			&& exploration.getMaxUses() == 1 && !exploration.isOutOfStock(), "A new trader must have one valid exploration offer");
 		exploration.increaseUses();
 		UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, trader, null);
-		helper.assertTrue(trader.getOffers().size() == before + 2 && trader.getOffers().get(before + 1).isOutOfStock(),
+		helper.assertTrue(trader.getOffers().size() == explorationIndex + 1 && trader.getOffers().get(explorationIndex).isOutOfStock(),
 			"Reopening the menu after a purchase must keep the exploration offer sold out");
 		for (boolean bought : List.of(false, true)) {
 			MerchantOffer legacyOffer = new MerchantOffer(new ItemCost(Items.EMERALD, 20), new ItemStack(ModItems.BIOME_COMPASS), 12, 10, 0.0F);
 			if (bought) {
 				legacyOffer.increaseUses();
 			}
-			trader.getOffers().set(before + 1, legacyOffer);
+			trader.getOffers().set(explorationIndex, legacyOffer);
 			UseEntityCallback.EVENT.invoker().interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, trader, null);
-			MerchantOffer migrated = trader.getOffers().get(before + 1);
+			MerchantOffer migrated = trader.getOffers().get(explorationIndex);
 			helper.assertTrue(migrated.getMaxUses() == 1 && migrated.isOutOfStock() == bought,
 				"An old trader must keep the compass in stock only if it has never been sold");
 		}

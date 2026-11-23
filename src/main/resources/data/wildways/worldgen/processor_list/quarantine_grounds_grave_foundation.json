@@ -1,3 +1,5 @@
 {
-  "processors": []
+  "processors": [
+    { "processor_type": "wildways:quarantine_grounds_optional_content" }
+  ]
 }

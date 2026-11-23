@@ -65,6 +65,7 @@ final class QuestBookItem extends Item {
 	}
 
 	private static void checkQuarantineGrounds(ServerLevel level) {
+		if (!WildwaysFeature.QUARANTINE.enabled()) return;
 		AdvancementHolder quest = level.getServer().getAdvancements().get(VISIT_QUARANTINE);
 		var structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(QUARANTINE_GROUNDS);
 		if (quest == null || structure.isEmpty()) {
@@ -101,7 +102,8 @@ final class QuestBookItem extends Item {
 	}
 
 	private static int openQuest(ServerPlayer player, Identifier advancement) throws CommandSyntaxException {
-		if (QuestGuide.questForAdvancement(advancement) == null) {
+		var quest = QuestGuide.questForAdvancement(advancement);
+		if (quest == null || !QuestAvailability.available(quest, player.level())) {
 			return 0;
 		}
 		if (!player.getInventory().contains(stack -> stack.is(ModItems.QUEST_BOOK))) {
@@ -120,12 +122,14 @@ final class QuestBookItem extends Item {
 		Map<Identifier, QuestGuide.Progress> progress = new HashMap<>();
 		for (QuestGuide.Group group : QuestGuide.GROUPS) {
 			for (QuestGuide.Quest quest : group.quests()) {
+				if (!QuestAvailability.available(quest, player.level())) continue;
 				AdvancementHolder advancement = advancements.get(quest.advancement());
 				if (advancement != null) {
 					AdvancementProgress playerProgress = player.getAdvancements().getOrStartProgress(advancement);
 					var requirements = advancement.value().requirements();
 					int completed = requirements.count(criterion -> playerProgress.getCriterion(criterion).isDone());
-					progress.put(quest.advancement(), new QuestGuide.Progress(completed, requirements.size()));
+					int total = quest.id().equals("collect_portal_eyes") ? PortalEyeManager.requiredDistinctEyes() : requirements.size();
+					progress.put(quest.advancement(), new QuestGuide.Progress(Math.min(completed, total), total));
 				}
 			}
 		}

@@ -30,6 +30,10 @@ To fix this, this mod aims to make the Progression less rush able while also mak
 
 WildWays currently includes exploration utilities, Quarantine Grounds, Endermite-themed building and storage, Fletching Table recipes, special arrows, potion changes, and redstone tools. See [the complete feature list](docs/FEATURES.md).
 
+## Configuration
+
+See the [configuration guide](docs/CONFIGURATION.md) for settings, multiplayer installation and datapack overrides.
+
 ## Development
 
 - Minecraft: 26.3

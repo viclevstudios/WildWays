@@ -89,8 +89,7 @@ public class WildwaysEnchantingScreen extends AbstractContainerScreen<WildwaysEn
 			Component name = level > 0 ? Enchantment.getFullname(enchantment, level) : enchantment.value().description();
 			graphics.text(this.font, Language.getInstance().getVisualOrder(this.font.substrByWidth(Component.literal(name.getString()), 122)), 8, 29, 0xFF303030, false);
 		}
-		String xp = Integer.toString(this.menu.effectiveTier() > 0
-			? EnchantingRules.experienceCost(this.menu.effectiveTier(), this.menu.hasCatalyst()) : 0);
+		String xp = Integer.toString(this.menu.experienceCost());
 		graphics.text(this.font, Component.literal(xp), 8, 45, TEXT_COLOR, false);
 		graphics.blit(RenderPipelines.GUI_TEXTURED, XP_ORB_TEXTURE, 8 + this.font.width(xp), 40,
 			0, 0, 16, 16, 64, 64, 0xFF78D532);
@@ -99,7 +98,7 @@ public class WildwaysEnchantingScreen extends AbstractContainerScreen<WildwaysEn
 		graphics.item(new ItemStack(Items.BOOKSHELF), 65 + this.font.width(shelves) + 3, 40);
 		if (this.menu.status() > 0 && this.menu.status() != 5) {
 			Component message = this.menu.status() == 2
-				? Component.translatable("container.wildways.enchanting_status_2", EnchantingRules.requiredShelves(this.menu.effectiveTier()))
+				? Component.translatable("container.wildways.enchanting_status_2", this.menu.requiredShelves())
 				: this.menu.status() == 4
 					? Component.translatable("container.wildways.enchanting_status_4", this.menu.experienceCost())
 					: Component.translatable("container.wildways.enchanting_status_" + this.menu.status());

@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.viclev.wildways.PlantGrowth;
 import net.minecraft.core.BlockPos;
@@ -16,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 abstract class PlantFarmlandMixin {
 	@ModifyReturnValue(method = "isNearWater", at = @At("RETURN"))
 	private static boolean wildways$hydrateFromPitcher(boolean nearWater, LevelReader level, BlockPos pos) {
-		if (nearWater) return true;
+		if (nearWater || !WildwaysConfig.PITCHER_IRRIGATION.get()) return nearWater;
 		BlockPos.MutableBlockPos nearby = new BlockPos.MutableBlockPos();
 		for (int x = -3; x <= 3; x++) {
 			for (int z = -3; z <= 3; z++) {

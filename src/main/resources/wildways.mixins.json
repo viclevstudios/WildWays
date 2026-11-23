@@ -3,6 +3,7 @@
 	"package": "com.viclev.wildways.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"mixins": [
+		"FeaturePackMixin",
 		"EnchantingTableInventoryMixin",
 		"AnvilBlockStorageMixin",
 		"AnvilMenuStorageMixin",

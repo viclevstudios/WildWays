@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.WorldGenRegion;
@@ -27,7 +28,7 @@ public abstract class VillageTraderMixin {
 	@Inject(method = "placeInChunk", at = @At("TAIL"))
 	private void wildways$spawnVillageTrader(WorldGenLevel level, StructureManager structures, ChunkGenerator generator,
 		RandomSource random, BoundingBox chunkBounds, ChunkPos chunk, CallbackInfo ci) {
-		if (!(level instanceof WorldGenRegion)) {
+		if (!WildwaysConfig.VILLAGE_TRADER.get() || !(level instanceof WorldGenRegion)) {
 			return;
 		}
 		StructureStart start = (StructureStart)(Object)this;

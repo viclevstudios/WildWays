@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import com.viclev.wildways.ElytraDurability;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -15,7 +16,7 @@ public abstract class ElytraDurabilityMixin {
 	private void wildways$preserveLastElytraDurability(CallbackInfo ci) {
 		LivingEntity entity = (LivingEntity)(Object)this;
 		var glider = entity.getItemBySlot(EquipmentSlot.CHEST);
-		if (entity.isFallFlying() && ElytraDurability.isAtLastPoint(glider)) {
+		if (WildwaysConfig.ELYTRA_LAST_POINT_PROTECTION.get() && entity.isFallFlying() && ElytraDurability.isAtLastPoint(glider)) {
 			entity.checkFallDistanceAccumulation();
 			if (!entity.onGround()) {
 				// Keep the final durability point while airborne. Vanilla then prevents

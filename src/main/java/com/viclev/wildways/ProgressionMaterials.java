@@ -15,12 +15,12 @@ import java.util.Map;
 
 /** Central starting values for the added equipment tiers; adjust these after playtesting. */
 public final class ProgressionMaterials {
-	public static final int QUARTZ_TOOL_DURABILITY = 700;
-	public static final int AMETHYST_TOOL_DURABILITY = 250;
+	public static final int QUARTZ_TOOL_DURABILITY = WildwaysConfig.QUARTZ_TOOL_DURABILITY.get();
+	public static final int AMETHYST_TOOL_DURABILITY = WildwaysConfig.AMETHYST_TOOL_DURABILITY.get();
 	public static final int GOLD_TOOL_DURABILITY = 400;
 	public static final int QUARTZ_ARMOR_DURABILITY = 25;
 	public static final int AMETHYST_ARMOR_DURABILITY = 19;
-	public static final int VOLCANITE_TOOL_DURABILITY = 1400;
+	public static final int VOLCANITE_TOOL_DURABILITY = WildwaysConfig.VOLCANITE_TOOL_DURABILITY.get();
 	public static final int VOLCANITE_ARMOR_DURABILITY = 28;
 	public static final float QUARTZ_TOOL_SPEED = 6.0F;
 	public static final float AMETHYST_TOOL_SPEED = 6.0F;
@@ -47,7 +47,7 @@ public final class ProgressionMaterials {
 	public static final float AMETHYST_ATTACK_SPEED_BONUS = 0.2F;
 	public static final double AMETHYST_SPEED_PER_PIECE = 0.0025;
 	public static final double AMETHYST_CLIMB_SPEED_MULTIPLIER = 1.25;
-	public static final float QUARTZ_HERITAGE_DURABILITY_MULTIPLIER = 1.25F;
+	public static final float QUARTZ_HERITAGE_DURABILITY_MULTIPLIER = WildwaysConfig.QUARTZ_HERITAGE_MULTIPLIER.get();
 	public static final double ARMOR_TOUGHNESS_PENALTY = 0.5;
 	public static final double ATTACK_DAMAGE_PENALTY = 0.10;
 	public static final float MINING_SPEED_PENALTY = 0.5F;

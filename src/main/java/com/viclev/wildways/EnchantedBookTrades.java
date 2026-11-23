@@ -8,7 +8,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;
 import net.minecraft.world.entity.npc.wanderingtrader.WanderingTrader;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -32,15 +31,20 @@ public final class EnchantedBookTrades {
 			}
 			if (entity instanceof WanderingTrader trader) {
 				MerchantOffers offers = trader.getOffers();
-				if (!trader.entityTags().contains(TRADER_MARKER)) {
-					offers.add(offer(EnchantedBookSources.randomBook(level, trader.getRandom()), 20));
-					trader.addTag(TRADER_MARKER);
+				if (WildwaysFeature.ENCHANTING.enabled() && WildwaysConfig.BONUS_BOOK_TRADES.get() && !trader.entityTags().contains(TRADER_MARKER)) {
+					ItemStack book = EnchantedBookSources.randomBook(level, trader.getRandom());
+					if (!book.isEmpty()) {
+						offers.add(offer(book, 20));
+						trader.addTag(TRADER_MARKER);
+					}
 				}
-				ensureExplorationOffer(level, trader, offers);
+				if (WildwaysConfig.TRADER_EXPLORATION_OFFERS.get()) {
+					ensureExplorationOffer(level, trader, offers);
+				}
 			} else if (entity instanceof Villager villager && !villager.isBaby() && !villager.isTrading()) {
 				boolean masterBookAdded = villager.entityTags().contains(MASTER_MARKER);
 				AmethystEquipmentTrades.update(level, villager, masterBookAdded);
-				if (villager.getVillagerData().level() >= 5 && !masterBookAdded) {
+				if (WildwaysFeature.ENCHANTING.enabled() && WildwaysConfig.BONUS_BOOK_TRADES.get() && villager.getVillagerData().level() >= 5 && !masterBookAdded) {
 					addMasterBook(level, villager);
 				}
 			}
@@ -52,9 +56,8 @@ public final class EnchantedBookTrades {
 		ResourceKey<Enchantment> enchantment = masterBook(villager);
 		if (enchantment != null) {
 			MerchantOffers offers = villager.getOffers();
-			Item masterEquipment = AmethystEquipmentTrades.masterEquipment(villager);
 			// Toolsmiths and weaponsmiths have one vanilla master offer. Keep it alongside the book.
-			if (!offers.isEmpty() && (masterEquipment == null || !offers.getLast().getResult().is(masterEquipment))) {
+			if (!offers.isEmpty() && AmethystEquipmentTrades.masterEquipment(villager) == null) {
 				offers.removeLast();
 			}
 			offers.add(offer(EnchantedBookSources.book(level, enchantment), price(enchantment)));
@@ -65,26 +68,26 @@ public final class EnchantedBookTrades {
 	private static void ensureExplorationOffer(ServerLevel level, WanderingTrader trader, MerchantOffers offers) {
 		for (int index = 0; index < offers.size(); index++) {
 			MerchantOffer existing = offers.get(index);
-			if (existing.getResult().is(ModItems.BIOME_COMPASS)) {
+			if (WildwaysFeature.BIOME_COMPASS.enabled() && existing.getResult().is(ModItems.BIOME_COMPASS)) {
 				if (existing.getMaxUses() != 1) {
 					offers.set(index, explorationOffer(existing.getResult(), 20, Math.min(existing.getUses(), 1)));
 				}
 				return;
 			}
-			if (StructureMaps.isTradeMap(existing.getResult())) {
+			if (WildwaysFeature.MAPS.enabled() && StructureMaps.isTradeMap(existing.getResult())) {
 				return;
 			}
 		}
 
 		var random = trader.getRandom();
-		if (random.nextBoolean()) {
+		if (WildwaysFeature.MAPS.enabled() && (!WildwaysFeature.BIOME_COMPASS.enabled() || random.nextBoolean())) {
 			ItemStack map = StructureMaps.createTradeMap(level, trader.position(), random);
 			if (!map.isEmpty()) {
 				offers.add(explorationOffer(map, 12 + random.nextInt(9), 0));
 				return;
 			}
 		}
-		offers.add(explorationOffer(new ItemStack(ModItems.BIOME_COMPASS), 20, 0));
+		if (WildwaysFeature.BIOME_COMPASS.enabled()) offers.add(explorationOffer(new ItemStack(ModItems.BIOME_COMPASS), 20, 0));
 	}
 
 	private static MerchantOffer explorationOffer(ItemStack result, int emeralds, int uses) {

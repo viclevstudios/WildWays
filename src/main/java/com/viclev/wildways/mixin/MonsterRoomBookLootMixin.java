@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -40,7 +41,7 @@ public class MonsterRoomBookLootMixin {
 		CallbackInfoReturnable<Boolean> cir) {
 		EntityType<?> mob = wildways$selectedMob.get();
 		wildways$selectedMob.remove();
-		if (!cir.getReturnValue() || mob == null) {
+		if (!WildwaysFeature.ENCHANTING.enabled() || !cir.getReturnValue() || mob == null) {
 			return;
 		}
 		String variant = mob == EntityTypes.ZOMBIE ? "zombie"

@@ -48,7 +48,7 @@ public final class EnchantingRules {
 	}
 
 	public static int requiredShelves(int runeTier) {
-		return (runeTier - 1) * 5;
+		return Math.max(0, runeTier - 1) * WildwaysConfig.SHELVES_PER_TIER.get();
 	}
 
 	public static int enchantmentLevel(Holder<Enchantment> enchantment, int runeTier) {
@@ -65,7 +65,7 @@ public final class EnchantingRules {
 	}
 
 	public static int experienceCost(int tier, boolean catalyst) {
-		return catalyst ? (tier + 1) / 2 : tier;
+		return catalyst ? (int) Math.ceil(tier * (1.0F - WildwaysConfig.CATALYST_DISCOUNT.get())) : tier;
 	}
 
 	public static boolean hasMending(ItemStack target) {

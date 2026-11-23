@@ -1,5 +1,6 @@
 {
   "processors": [
+    { "processor_type": "wildways:quarantine_grounds_optional_content" },
     {
       "processor_type": "minecraft:rule",
       "rules": [

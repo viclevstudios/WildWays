@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -11,6 +12,6 @@ public abstract class BoatWaterSpeedMixin {
 
 	@ModifyConstant(method = "controlBoat", constant = @org.spongepowered.asm.mixin.injection.Constant(floatValue = 0.04F))
 	private float wildways$slightlyIncreaseWaterAcceleration(float vanillaAcceleration) {
-		return this.status == AbstractBoat.Status.IN_WATER ? 0.05F : vanillaAcceleration;
+		return this.status == AbstractBoat.Status.IN_WATER ? WildwaysConfig.BOAT_WATER_ACCELERATION.get() : vanillaAcceleration;
 	}
 }

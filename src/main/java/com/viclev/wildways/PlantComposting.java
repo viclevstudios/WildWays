@@ -16,11 +16,16 @@ public final class PlantComposting {
 	}
 
 	public static boolean accepts(BlockState state, ItemStack stack) {
-		return state.getValue(ComposterBlock.LEVEL) == 0 || isSnifferBatch(state) == isSnifferPlant(stack);
+		return state.getValue(ComposterBlock.LEVEL) == 0
+			|| (isSnifferBatch(state) ? isSnifferPlant(stack) : !startsSnifferBatch(stack));
 	}
 
 	public static BlockState batchFor(BlockState state, ItemStack stack) {
-		return isSnifferPlant(stack) ? state.setValue(PlantGrowth.SNIFFER_COMPOST, 1) : state;
+		return startsSnifferBatch(stack) ? state.setValue(PlantGrowth.SNIFFER_COMPOST, 1) : state;
+	}
+
+	private static boolean startsSnifferBatch(ItemStack stack) {
+		return WildwaysFeature.COMPOST.enabled() && WildwaysConfig.SNIFFER_COMPOST.get() && isSnifferPlant(stack);
 	}
 
 	public static boolean isSnifferBatch(BlockState state) {

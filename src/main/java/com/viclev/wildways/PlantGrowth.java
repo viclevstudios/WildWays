@@ -60,6 +60,7 @@ public final class PlantGrowth {
 	}
 
 	public static float growthMultiplier(BlockGetter level, BlockPos cropPos) {
+		if (!WildwaysConfig.HOE_GROWTH_BONUSES.get()) return 1.0F;
 		return GROWTH_MULTIPLIERS[level.getBlockState(cropPos.below()).getValueOrElse(TILLAGE, 0)];
 	}
 
@@ -84,6 +85,7 @@ public final class PlantGrowth {
 	}
 
 	public static BlockState rollNaturalRipening(ServerLevel level, BlockPos pos, BlockState next, RandomSource random) {
+		if (!WildwaysFeature.GOLD_RIPENING.enabled()) return next;
 		if (next.getValueOrElse(QUALITY, LEVEL_TWO) != NORMAL || !isMature(next)) {
 			return next;
 		}
@@ -92,7 +94,8 @@ public final class PlantGrowth {
 			|| !hasMatureSnifferNeighbor(level, pos)) {
 			return next;
 		}
-		float chance = level.getBlockState(pos.below()).is(PlantBlocks.COMPOST_FARMLAND) ? 0.04F : 0.025F;
+		float chance = level.getBlockState(pos.below()).is(PlantBlocks.COMPOST_FARMLAND) ?
+			WildwaysConfig.COMPOST_GOLD_RIPENING_CHANCE.get() : WildwaysConfig.GOLD_RIPENING_CHANCE.get();
 		return random.nextFloat() < chance ? next.setValue(QUALITY, LEVEL_TWO_SEEDS) : next;
 	}
 

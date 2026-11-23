@@ -2,29 +2,27 @@ package com.viclev.wildways;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 public class AnvilStorageBlockEntity extends BlockEntity implements WorkstationInventory {
-	private final NonNullList<ItemStack> items = NonNullList.withSize(2, ItemStack.EMPTY);
+	private final WorkstationInputs inputs = new WorkstationInputs(this, 2);
 
 	public AnvilStorageBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.ANVIL_STORAGE, pos, state);
 	}
 
-	@Override public NonNullList<ItemStack> wildways$items() { return this.items; }
-	@Override public BlockEntity wildways$blockEntity() { return this; }
+	@Override public WorkstationInputs wildways$inputs() { return this.inputs; }
 	@Override public void setChanged() {
 		super.setChanged();
 		if (this.level != null && !this.level.isClientSide()) {
+			this.inputs.notifyViewers();
 			this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
 		}
 	}

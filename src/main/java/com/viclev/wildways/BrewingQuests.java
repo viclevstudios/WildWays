@@ -31,9 +31,10 @@ public final class BrewingQuests {
 		if (!result.is(Items.TIPPED_ARROW)) {
 			return;
 		}
-		if (result.getCount() == 8) {
+		if (result.getCount() == WildwaysConfig.TIPPED_ARROW_LIMIT.get()) {
 			QuestBookItem.awardQuest(player, TIP_EIGHT_ARROWS);
-		} else if (result.getCount() == 64 && ingredient.is(Items.LINGERING_POTION)) {
+		}
+		if (result.getCount() == WildwaysConfig.LINGERING_ARROW_LIMIT.get() && ingredient.is(Items.LINGERING_POTION)) {
 			QuestBookItem.awardQuest(player, TIP_STACK_ARROWS);
 		}
 	}

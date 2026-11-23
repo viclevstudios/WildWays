@@ -11,7 +11,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public final class UneaseBlockBreakHandler {
-	private static final float SPAWN_CHANCE = 0.1F;
 
 	private UneaseBlockBreakHandler() {
 	}
@@ -41,7 +40,8 @@ public final class UneaseBlockBreakHandler {
 	}
 
 	public static float getSpawnChance(MobEffectInstance unease) {
-		return Math.min(1.0F, SPAWN_CHANCE * (unease.getAmplifier() + 1));
+		return WildwaysFeature.UNEASE.enabled()
+			? Math.min(1.0F, WildwaysConfig.UNEASE_SPAWN_CHANCE.get() * (unease.getAmplifier() + 1)) : 0.0F;
 	}
 
 	public static boolean canSpawnFrom(BlockState state) {

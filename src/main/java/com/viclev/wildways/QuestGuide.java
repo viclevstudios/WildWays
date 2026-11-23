@@ -136,6 +136,25 @@ public final class QuestGuide {
 		return QUESTS_BY_ADVANCEMENT.get(id);
 	}
 
+	public static List<Group> visibleGroups(Map<Identifier, Progress> progress) {
+		var visible = new ArrayList<Group>();
+		for (Group group : GROUPS) {
+			var quests = new ArrayList<Quest>();
+			for (Quest quest : group.quests()) {
+				if (!progress.containsKey(quest.advancement())) continue;
+				String parent = quest.parent();
+				while (parent != null) {
+					Quest ancestor = group.findQuest(parent);
+					if (ancestor == null || progress.containsKey(ancestor.advancement())) break;
+					parent = ancestor.parent();
+				}
+				quests.add(new Quest(quest.id(), quest.icon(), parent, quest.advancement()));
+			}
+			if (!quests.isEmpty()) visible.add(new Group(group.id(), group.icon(), List.copyOf(quests)));
+		}
+		return List.copyOf(visible);
+	}
+
 	private static List<Quest> foodQuests() {
 		var quests = new ArrayList<>(List.of(
 			quest("plant_seed", Items.WHEAT_SEEDS, null),
@@ -173,6 +192,10 @@ public final class QuestGuide {
 	}
 
 	public record Group(String id, Item icon, List<Quest> quests) {
+		private Quest findQuest(String id) {
+			return this.quests.stream().filter(quest -> quest.id().equals(id)).findFirst().orElse(null);
+		}
+
 		public Component title() {
 			return Component.translatable("wildways.guide.group." + this.id);
 		}

@@ -32,9 +32,16 @@ public final class QuestRewards {
 		ServerLifecycleEvents.SERVER_STARTING.register(server -> settings = readSettings());
 	}
 
+	public static boolean shouldTrack(ServerPlayer player, Identifier advancement) {
+		if (!advancement.getNamespace().equals(Wildways.MOD_ID) || !advancement.getPath().startsWith("quests/")) return true;
+		var quest = QuestGuide.questForAdvancement(advancement);
+		return quest == null || QuestAvailability.available(quest, player.level());
+	}
+
 	public static void complete(ServerPlayer player, Identifier advancement) {
 		var quest = QuestGuide.questForAdvancement(advancement);
-		if (quest == null || !XpProgression.claim(player, "quest:" + advancement)) {
+		if (quest == null || !QuestAvailability.available(quest, player.level())
+			|| !XpProgression.claim(player, "quest:" + advancement)) {
 			return;
 		}
 

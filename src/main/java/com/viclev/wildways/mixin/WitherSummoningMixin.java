@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -58,7 +59,7 @@ public abstract class WitherSummoningMixin {
 		BlockPattern pattern, LevelReader level, BlockPos pos, Operation<BlockPattern.BlockPatternMatch> original
 	) {
 		BlockPattern.BlockPatternMatch match = original.call(pattern, level, pos);
-		if (match != null) {
+		if (match != null || !WildwaysFeature.WITHER_SKULLS.enabled()) {
 			return match;
 		}
 		// Vanilla searches only positive offsets from the placed skull, so try both directions of each row.

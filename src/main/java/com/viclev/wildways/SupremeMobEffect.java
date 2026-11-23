@@ -24,6 +24,7 @@ public class SupremeMobEffect extends MobEffect {
 
 	@Override
 	public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
+		if (!WildwaysFeature.SUPREME.enabled()) return false;
 		switch (this.kind) {
 			case FIRE_RESISTANCE -> entity.clearFire();
 			case NIGHT_VISION -> {

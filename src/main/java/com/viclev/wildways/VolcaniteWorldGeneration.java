@@ -15,6 +15,7 @@ public final class VolcaniteWorldGeneration {
 	}
 
 	public static void initialize() {
+		if (!WildwaysFeature.VOLCANITE.enabled() || !WildwaysConfig.VOLCANITE_ORE_GENERATION.get()) return;
 		BiomeModifications.addFeature(
 			BiomeSelectors.includeByKey(Biomes.BASALT_DELTAS),
 			GenerationStep.Decoration.UNDERGROUND_ORES,

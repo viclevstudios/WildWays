@@ -39,12 +39,17 @@ public class ExplosiveArrowEntity extends WildwaysArrowEntity {
 			if (hitResult instanceof net.minecraft.world.phys.EntityHitResult entityHit) {
 				SpecialArrowAdvancements.triggerTakeAim(this.getOwner(), entityHit.getEntity(), this.damageSources().arrow(this, this.getOwner()));
 			}
+			float power = WildwaysFeature.ARROWS.enabled() ? WildwaysConfig.ARROW_EXPLOSION_POWER.get() : 0.0F;
+			if (power == 0.0F) {
+				super.onHit(hitResult);
+				return;
+			}
 			this.level().explode(
 				this,
 				Explosion.getDefaultDamageSource(this.level(), this),
 				REDUCED_ENTITY_DAMAGE,
 				this.getX(), this.getY(), this.getZ(),
-				1.5F,
+				power,
 				false,
 				Level.ExplosionInteraction.MOB
 			);

@@ -47,7 +47,7 @@ public record FishingBait(Type type, int charges) {
 
 	public static @Nullable Type consume(ItemStack rod) {
 		FishingBait bait = rod.get(LOADED_BAIT);
-		if (bait == null) {
+		if (bait == null || !WildwaysFeature.BAIT.enabled() || !WildwaysConfig.BAIT_EFFECTS.get()) {
 			return null;
 		}
 		if (bait.charges == 1) {

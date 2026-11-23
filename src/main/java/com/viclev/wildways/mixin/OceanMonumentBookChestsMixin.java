@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -32,6 +33,7 @@ public abstract class OceanMonumentBookChestsMixin extends StructurePiece {
 	private void wildways$addSupplyChests(WorldGenLevel world, StructureManager manager,
 		ChunkGenerator generator, RandomSource random, BoundingBox bounds, ChunkPos chunk, BlockPos pivot,
 		CallbackInfo ci) {
+		if (!WildwaysFeature.ENCHANTING.enabled()) return;
 		createChest(world, bounds, random, 3, 1, 3, WILDWAYS$SUPPLY_LOOT);
 	}
 }

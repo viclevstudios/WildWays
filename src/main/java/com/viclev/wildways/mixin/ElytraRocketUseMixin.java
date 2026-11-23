@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import com.viclev.wildways.ElytraDurability;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -17,7 +18,7 @@ public abstract class ElytraRocketUseMixin {
 	@Inject(method = "use", at = @At("HEAD"), cancellable = true)
 	private void wildways$preventBoostWithExhaustedGlider(Level level, Player player, InteractionHand hand,
 		CallbackInfoReturnable<InteractionResult> cir) {
-		if (player.isFallFlying() && ElytraDurability.isAtLastPoint(player.getItemBySlot(EquipmentSlot.CHEST))) {
+		if (WildwaysConfig.ELYTRA_LAST_POINT_PROTECTION.get() && player.isFallFlying() && ElytraDurability.isAtLastPoint(player.getItemBySlot(EquipmentSlot.CHEST))) {
 			cir.setReturnValue(InteractionResult.FAIL);
 		}
 	}

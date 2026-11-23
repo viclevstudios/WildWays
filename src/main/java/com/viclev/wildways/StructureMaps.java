@@ -93,7 +93,7 @@ public final class StructureMaps {
 		});
 		LootTableEvents.MODIFY.register((key, table, source, registries) -> {
 			// 26.3 can report bundled table overrides as data packs.
-			if (source == LootTableSource.REPLACED) {
+			if (!WildwaysFeature.MAPS.enabled() || !WildwaysConfig.STRUCTURE_MAP_LOOT.get() || source == LootTableSource.REPLACED) {
 				return;
 			}
 			if (DUNGEON_CHESTS.contains(key)) {

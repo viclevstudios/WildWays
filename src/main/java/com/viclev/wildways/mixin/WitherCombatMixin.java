@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.viclev.wildways.WitherSpawnExplosion;
@@ -47,6 +48,10 @@ public abstract class WitherCombatMixin extends Monster {
 		ServerLevel level, Entity source, double x, double y, double z, float radius, boolean fire,
 		Level.ExplosionInteraction interaction, Operation<Void> original
 	) {
+		if (!WildwaysConfig.WITHER_SPAWN_EXPLOSION.get()) {
+			original.call(level, source, x, y, z, radius, fire, interaction);
+			return;
+		}
 		WitherBoss wither = (WitherBoss) source;
 		level.explode(wither, Explosion.getDefaultDamageSource(level, wither), new WitherSpawnExplosion(wither),
 			x, WitherSpawnExplosion.centerY(wither, x, y, z), z, radius, fire, interaction);
@@ -54,6 +59,7 @@ public abstract class WitherCombatMixin extends Monster {
 
 	@Inject(method = "customServerAiStep", at = @At("HEAD"))
 	private void wildways$prepareDash(ServerLevel level, CallbackInfo ci) {
+		if (!WildwaysConfig.WITHER_DIVE.get()) return;
 		WitherBoss wither = (WitherBoss) (Object) this;
 		if (wither.getInvulnerableTicks() > 0 || wither.isPowered()) {
 			this.wildways$windupTicks = 0;

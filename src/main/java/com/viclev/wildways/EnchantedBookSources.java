@@ -21,10 +21,10 @@ public final class EnchantedBookSources {
 		return book(level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(enchantment));
 	}
 
+	/** Returns an empty stack if the active datapacks supply no general books. */
 	public static ItemStack randomBook(ServerLevel level, RandomSource random) {
-		Holder<Enchantment> enchantment = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-			.getRandomElementOf(GENERAL_BOOKS, random).orElseThrow();
-		return book(enchantment);
+		return level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+			.getRandomElementOf(GENERAL_BOOKS, random).map(EnchantedBookSources::book).orElse(ItemStack.EMPTY);
 	}
 
 	private static ItemStack book(Holder<Enchantment> enchantment) {

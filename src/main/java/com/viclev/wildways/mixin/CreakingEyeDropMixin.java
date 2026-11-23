@@ -1,5 +1,7 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
+import com.viclev.wildways.WildwaysConfig;
 import com.viclev.wildways.ModItems;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -20,7 +22,7 @@ public class CreakingEyeDropMixin {
 
 	@Inject(method = "hurtServer", at = @At("RETURN"))
 	private void wildways$tryDropEye(ServerLevel level, DamageSource source, float damage, CallbackInfoReturnable<Boolean> cir) {
-		if (!this.wildways$droppedEye && cir.getReturnValue() && level.getRandom().nextFloat() < 0.05F) {
+		if (WildwaysFeature.END.enabled() && !this.wildways$droppedEye && cir.getReturnValue() && level.getRandom().nextFloat() < WildwaysConfig.CREAKING_EYE_CHANCE.get()) {
 			this.wildways$droppedEye = true;
 			((Creaking)(Object)this).spawnAtLocation(level, ModItems.EYE_OF_THE_CREAKING);
 		}

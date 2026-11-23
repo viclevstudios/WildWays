@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -20,7 +21,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 public class RecipeBookTooltipMixin {
 	@Redirect(method = "addToTooltip", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/enchantment/Enchantment;getFullname(Lnet/minecraft/core/Holder;I)Lnet/minecraft/network/chat/Component;"))
 	private Component wildways$describeRecipe(Holder<Enchantment> enchantment, int level, Item.TooltipContext context, Consumer<Component> consumer, TooltipFlag flag, DataComponentGetter components) {
-		if (components.get(DataComponents.STORED_ENCHANTMENTS) != null) {
+		if (components.get(DataComponents.STORED_ENCHANTMENTS) != null && WildwaysFeature.ENCHANTING.enabled()) {
 			return enchantment.value().description().copy().withStyle(enchantment.is(EnchantmentTags.CURSE) ? ChatFormatting.RED : ChatFormatting.GRAY);
 		}
 		return Enchantment.getFullname(enchantment, level);

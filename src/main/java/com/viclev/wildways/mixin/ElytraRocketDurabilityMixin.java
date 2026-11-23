@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -15,8 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FireworkRocketEntity.class)
 public abstract class ElytraRocketDurabilityMixin {
-	private static final int WILDWAYS_ROCKET_DURABILITY_COST = 5;
-
 	@Shadow private LivingEntity attachedToEntity;
 	@Unique private boolean wildways$elytraDurabilityApplied;
 
@@ -32,7 +31,7 @@ public abstract class ElytraRocketDurabilityMixin {
 		ItemStack elytra = player.getItemBySlot(EquipmentSlot.CHEST);
 		if (elytra.has(DataComponents.GLIDER) && elytra.isDamageableItem()) {
 			int remainingDurability = elytra.getMaxDamage() - elytra.getDamageValue();
-			int damage = Math.min(WILDWAYS_ROCKET_DURABILITY_COST, Math.max(0, remainingDurability - 1));
+			int damage = Math.min(WildwaysConfig.ELYTRA_ROCKET_DAMAGE.get(), Math.max(0, remainingDurability - 1));
 			if (damage > 0) {
 				elytra.hurtAndBreak(damage, player, EquipmentSlot.CHEST);
 			}

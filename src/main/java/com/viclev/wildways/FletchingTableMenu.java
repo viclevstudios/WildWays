@@ -66,7 +66,7 @@ public class FletchingTableMenu extends AbstractContainerMenu {
 		ItemStack right = this.input.getItem(RIGHT);
 
 		if (left.is(Items.FEATHER) && middle.is(Items.STICK) && right.is(Items.FLINT)) {
-			return new Recipe(new ItemStack(Items.ARROW, 5), 1, 1, 1);
+			return new Recipe(new ItemStack(Items.ARROW, WildwaysConfig.REGULAR_ARROW_YIELD.get()), 1, 1, 1);
 		}
 		if (!left.isEmpty()) {
 			return null;
@@ -76,18 +76,19 @@ public class FletchingTableMenu extends AbstractContainerMenu {
 		}
 
 		if (middle.is(Items.ARROW) && isPotion(right)) {
-			int arrows = Math.min(middle.getCount(), right.is(Items.LINGERING_POTION) ? 64 : 8);
+			int arrows = Math.min(middle.getCount(), right.is(Items.LINGERING_POTION)
+				? WildwaysConfig.LINGERING_ARROW_LIMIT.get() : WildwaysConfig.TIPPED_ARROW_LIMIT.get());
 			ItemStack output = new ItemStack(Items.TIPPED_ARROW, arrows);
 			output.set(DataComponents.POTION_CONTENTS, right.getOrDefault(DataComponents.POTION_CONTENTS, PotionContents.EMPTY));
 			return new Recipe(output, 0, arrows, 1);
 		}
-		if (middle.is(Items.ARROW) && right.is(Items.TURTLE_SCUTE)) {
+		if (WildwaysFeature.ARROWS.enabled() && middle.is(Items.ARROW) && right.is(Items.TURTLE_SCUTE)) {
 			return new Recipe(new ItemStack(ModItems.TURTLE_ARROW, Math.min(middle.getCount(), 16)), 0, Math.min(middle.getCount(), 16), 1);
 		}
-		if (middle.is(Items.ARROW) && right.is(Items.PHANTOM_MEMBRANE)) {
+		if (WildwaysFeature.ARROWS.enabled() && middle.is(Items.ARROW) && right.is(Items.PHANTOM_MEMBRANE)) {
 			return new Recipe(new ItemStack(ModItems.RANGE_ARROW, Math.min(middle.getCount(), 8)), 0, Math.min(middle.getCount(), 8), 1);
 		}
-		if (middle.is(Items.ARROW) && right.is(Items.TNT)) {
+		if (WildwaysFeature.ARROWS.enabled() && middle.is(Items.ARROW) && right.is(Items.TNT)) {
 			return new Recipe(new ItemStack(ModItems.EXPLOSIVE_ARROW, Math.min(middle.getCount(), 4)), 0, Math.min(middle.getCount(), 4), 1);
 		}
 		return null;

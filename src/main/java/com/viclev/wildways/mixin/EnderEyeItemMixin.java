@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.EnderEyeItem;
 import net.minecraft.world.item.context.UseOnContext;
@@ -13,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class EnderEyeItemMixin {
 	@Inject(method = "useOn", at = @At("HEAD"), cancellable = true)
 	private void wildways$preventVanillaEyeInsertion(UseOnContext context, CallbackInfoReturnable<InteractionResult> cir) {
-		if (context.getLevel().getBlockState(context.getClickedPos()).is(Blocks.END_PORTAL_FRAME)) {
+		if (WildwaysFeature.END.enabled() && context.getLevel().getBlockState(context.getClickedPos()).is(Blocks.END_PORTAL_FRAME)) {
 			cir.setReturnValue(InteractionResult.FAIL);
 		}
 	}

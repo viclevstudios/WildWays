@@ -12,6 +12,7 @@
         { "input_predicate": { "predicate_type": "minecraft:random_block_match", "block": "minecraft:stripped_spruce_log", "probability": 0.1 }, "location_predicate": { "predicate_type": "minecraft:always_true" }, "output_state": { "id": "minecraft:air" } }
       ]
     },
-    { "processor_type": "wildways:quarantine_grounds_mossify_stairs" }
+    { "processor_type": "wildways:quarantine_grounds_mossify_stairs" },
+    { "processor_type": "wildways:quarantine_grounds_optional_content" }
   ]
 }

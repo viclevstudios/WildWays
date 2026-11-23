@@ -3,6 +3,8 @@ package com.viclev.wildways.client;
 import com.viclev.wildways.BiomeCompassItem;
 import com.viclev.wildways.ModBlocks;
 import com.viclev.wildways.ModItems;
+import com.viclev.wildways.WildwaysConfig;
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -69,9 +71,9 @@ public final class HeldItemInfoHud {
 	}
 
 	private static boolean isInformationItem(Item item) {
-		return item == Items.COMPASS
-			|| item == Items.CLOCK
-			|| item == ModItems.BIOME_COMPASS
-			|| item == ModBlocks.LIGHT_SENSOR.asItem();
+		return (item == Items.COMPASS && WildwaysConfig.COMPASS_HUD.get())
+			|| (item == Items.CLOCK && WildwaysConfig.CLOCK_HUD.get())
+			|| (item == ModItems.BIOME_COMPASS && WildwaysFeature.BIOME_COMPASS.enabled())
+			|| (item == ModBlocks.LIGHT_SENSOR.asItem() && WildwaysFeature.LIGHT_SENSOR.enabled() && WildwaysConfig.LIGHT_SENSOR_HUD.get());
 	}
 }

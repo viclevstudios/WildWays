@@ -9,6 +9,8 @@ public final class ModStructureProcessors {
 
 	public static void initialize() {
 		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR,
+			Wildways.id("quarantine_grounds_optional_content"), QuarantineContentProcessor.MAP_CODEC);
+		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR,
 			Wildways.id("quarantine_grounds_foundation"), QuarantineFoundationProcessor.MAP_CODEC);
 		Registry.register(BuiltInRegistries.STRUCTURE_PROCESSOR,
 			Wildways.id("quarantine_grounds_mossify_stairs"), MossifyStoneBrickStairsProcessor.MAP_CODEC);

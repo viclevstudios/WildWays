@@ -40,7 +40,7 @@ public class LightSensorBlock extends Block {
 
 	@Override
 	protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction) {
-		return state.getValue(POWER);
+		return WildwaysFeature.LIGHT_SENSOR.enabled() ? state.getValue(POWER) : 0;
 	}
 
 	@Override
@@ -67,7 +67,7 @@ public class LightSensorBlock extends Block {
 	}
 
 	private int updatePower(BlockState state, Level level, BlockPos pos) {
-		int power = level.getMaxLocalRawBrightness(pos.above());
+		int power = !WildwaysFeature.LIGHT_SENSOR.enabled() ? 0 : level.getMaxLocalRawBrightness(pos.above());
 		if (state.getValue(POWER) != power) {
 			level.setBlock(pos, state.setValue(POWER, power), Block.UPDATE_ALL);
 			level.updateNeighbourForOutputSignal(pos, this);

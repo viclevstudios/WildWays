@@ -1,5 +1,7 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysFeature;
+import com.viclev.wildways.WildwaysConfig;
 import com.viclev.wildways.EnchantingRules;
 import com.viclev.wildways.EnchantingQuests;
 import net.minecraft.core.component.DataComponents;
@@ -39,6 +41,7 @@ public abstract class AnvilEnchantingMixin extends ItemCombinerMenu {
 
 	@Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
 	private void wildways$recipeBooksAndMaterialRepair(CallbackInfo ci) {
+		if (!WildwaysFeature.ENCHANTING.enabled()) return;
 		ItemStack input = this.inputSlots.getItem(0);
 		ItemStack addition = this.inputSlots.getItem(1);
 		if (input.is(Items.ENCHANTED_BOOK) || addition.has(DataComponents.STORED_ENCHANTMENTS)) {
@@ -71,7 +74,7 @@ public abstract class AnvilEnchantingMixin extends ItemCombinerMenu {
 	private void wildways$creditMaterialRepair(Player player, ItemStack result, CallbackInfo ci) {
 		ItemStack input = this.inputSlots.getItem(0);
 		ItemStack addition = this.inputSlots.getItem(1);
-		if (player instanceof ServerPlayer serverPlayer && input.isDamaged() && EnchantingRules.hasMending(input)
+		if (WildwaysFeature.ENCHANTING.enabled() && player instanceof ServerPlayer serverPlayer && input.isDamaged() && EnchantingRules.hasMending(input)
 			&& wildways$isMaterialRepair(input, addition)) {
 			EnchantingQuests.repaired(serverPlayer);
 		}
@@ -94,7 +97,7 @@ public abstract class AnvilEnchantingMixin extends ItemCombinerMenu {
 
 	@Inject(method = "createResult", at = @At("TAIL"))
 	private void wildways$freePureRename(CallbackInfo ci) {
-		if (this.resultSlots.getItem(0).isEmpty()) return;
+		if (!WildwaysConfig.FREE_ANVIL_RENAMES.get() || this.resultSlots.getItem(0).isEmpty()) return;
 		if (this.onlyRenaming) {
 			this.cost.set(0);
 			return;
@@ -108,7 +111,7 @@ public abstract class AnvilEnchantingMixin extends ItemCombinerMenu {
 
 	@Inject(method = "mayPickup", at = @At("HEAD"), cancellable = true)
 	private void wildways$allowFreeRename(Player player, boolean hasItem, CallbackInfoReturnable<Boolean> cir) {
-		if (this.onlyRenaming) cir.setReturnValue(hasItem);
+		if (WildwaysConfig.FREE_ANVIL_RENAMES.get() && this.onlyRenaming) cir.setReturnValue(hasItem);
 	}
 
 	@Unique
@@ -122,11 +125,13 @@ public abstract class AnvilEnchantingMixin extends ItemCombinerMenu {
 	// This invocation is the final "too expensive" check, after compatibility checks.
 	@Redirect(method = "createResult", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;hasInfiniteMaterials()Z", ordinal = 1))
 	private boolean wildways$removeFortyLevelLimit(Player player) {
-		return true;
+		return WildwaysConfig.RELAXED_ANVIL_COSTS.get() || player.hasInfiniteMaterials();
 	}
 
 	@Inject(method = "calculateIncreasedRepairCost", at = @At("HEAD"), cancellable = true)
 	private static void wildways$linearPriorWorkCost(int previous, CallbackInfoReturnable<Integer> cir) {
-		cir.setReturnValue((int)Math.min(previous + 1L, Integer.MAX_VALUE));
+		if (WildwaysConfig.RELAXED_ANVIL_COSTS.get()) {
+			cir.setReturnValue((int)Math.min(previous + 1L, Integer.MAX_VALUE));
+		}
 	}
 }

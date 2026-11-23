@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.WildwaysConfig;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -35,8 +36,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class FishingMinigameMixin extends Projectile implements FishingMinigame.Hook {
 	@Unique
 	private static final int WILDWAYS_REPLY_GRACE_MILLIS = 4_000;
-	@Unique
-	private static final float WILDWAYS_BITE_TIME_SCALE = 0.75F;
 	@Shadow
 	private int nibble;
 	@Shadow @Final
@@ -65,20 +64,20 @@ public abstract class FishingMinigameMixin extends Projectile implements Fishing
 	@ModifyExpressionValue(method = "catchingFish", at = @At(value = "INVOKE", ordinal = 0,
 		target = "Lnet/minecraft/util/Mth;nextInt(Lnet/minecraft/util/RandomSource;II)I"))
 	private int wildways$extendBiteWindow(int ticks) {
-		return Math.round(ticks * 1.5F);
+		return Math.max(1, Math.round(ticks * WildwaysConfig.FISHING_BITE_WINDOW_MULTIPLIER.get()));
 	}
 
 	@ModifyExpressionValue(method = "catchingFish", at = @At(value = "INVOKE", ordinal = 1,
 		target = "Lnet/minecraft/util/Mth;nextInt(Lnet/minecraft/util/RandomSource;II)I"))
 	private int wildways$shortenFishApproach(int ticks) {
-		return Math.round(ticks * WILDWAYS_BITE_TIME_SCALE);
+		return Math.max(1, Math.round(ticks * WildwaysConfig.FISHING_WAIT_MULTIPLIER.get()));
 	}
 
 	@ModifyExpressionValue(method = "catchingFish", at = @At(value = "INVOKE", ordinal = 2,
 		target = "Lnet/minecraft/util/Mth;nextInt(Lnet/minecraft/util/RandomSource;II)I"))
 	private int wildways$shortenFishingWait(int ticks) {
 		// Vanilla subtracts lureSpeed immediately after this roll.
-		return this.lureSpeed + Math.round((ticks - this.lureSpeed) * WILDWAYS_BITE_TIME_SCALE);
+		return this.lureSpeed + Math.round((ticks - this.lureSpeed) * WildwaysConfig.FISHING_WAIT_MULTIPLIER.get());
 	}
 
 	@WrapOperation(method = "catchingFish", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/syncher/SynchedEntityData;set(Lnet/minecraft/network/syncher/EntityDataAccessor;Ljava/lang/Object;)V"))

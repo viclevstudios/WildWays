@@ -1,5 +1,7 @@
 package com.viclev.wildways.client;
 
+import com.viclev.wildways.FeatureState;
+import com.viclev.wildways.WildwaysFeature;
 import com.viclev.wildways.FishingBait;
 import com.viclev.wildways.PlantQuality;
 import com.viclev.wildways.ModMenuTypes;
@@ -9,6 +11,8 @@ import com.viclev.wildways.Wildways;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
+import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -19,6 +23,9 @@ import net.minecraft.world.level.block.entity.BlockEntityTypes;
 public class WildwaysClient implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
+		ClientPlayNetworking.registerGlobalReceiver(FeatureState.TYPE,
+			(state, context) -> WildwaysFeature.receiveServerFeatures(state.mask()));
+		ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> WildwaysFeature.clearServerFeatures());
 		MenuScreens.register(ModMenuTypes.ENCHANTING, WildwaysEnchantingScreen::new);
 		MenuScreens.register(ModMenuTypes.ENDERMITE_BOX, EndermiteBoxScreen::new);
 		MenuScreens.register(ModMenuTypes.FLETCHING_TABLE, FletchingTableScreen::new);

@@ -1,13 +1,12 @@
 package com.viclev.wildways.mixin;
 
 import com.viclev.wildways.WorkstationInventory;
+import com.viclev.wildways.WorkstationInputs;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.EnchantingTableBlockEntity;
 import net.minecraft.world.level.storage.ValueInput;
@@ -20,15 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EnchantingTableBlockEntity.class)
 public abstract class EnchantingTableInventoryMixin extends BlockEntity implements WorkstationInventory {
-	@Unique private final NonNullList<ItemStack> wildways$storedItems = NonNullList.withSize(5, ItemStack.EMPTY);
+	@Unique private final WorkstationInputs wildways$storedInputs = new WorkstationInputs(this, 5);
 
 	private EnchantingTableInventoryMixin() { super(null, null, null); }
 
-	@Override public NonNullList<ItemStack> wildways$items() { return this.wildways$storedItems; }
-	@Override public BlockEntity wildways$blockEntity() { return this; }
+	@Override public WorkstationInputs wildways$inputs() { return this.wildways$storedInputs; }
 	@Override public void setChanged() {
 		super.setChanged();
 		if (this.level != null && !this.level.isClientSide()) {
+			this.wildways$storedInputs.notifyViewers();
 			this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
 		}
 	}

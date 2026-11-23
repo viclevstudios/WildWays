@@ -58,6 +58,7 @@ final class QuestGuideScreen extends Screen {
 	private static final double MAX_ZOOM = 2.25;
 
 	private final Map<Identifier, Progress> progress;
+	private final List<Group> groups;
 	private final Group group;
 	private final Quest quest;
 	private final QuestGuideScreen previous;
@@ -83,6 +84,7 @@ final class QuestGuideScreen extends Screen {
 	private QuestGuideScreen(Map<Identifier, Progress> progress, Group group, Quest quest, QuestGuideScreen previous) {
 		super(quest != null ? quest.title() : group != null ? group.title() : TITLE);
 		this.progress = progress;
+		this.groups = previous == null ? QuestGuide.visibleGroups(progress) : previous.groups;
 		this.group = group;
 		this.quest = quest;
 		this.previous = previous;
@@ -101,10 +103,10 @@ final class QuestGuideScreen extends Screen {
 			if (gui.overlay() != null || (gui.screen() != null && !(gui.screen() instanceof ChatScreen))) {
 				return;
 			}
-			for (Group group : QuestGuide.GROUPS) {
+			var overview = new QuestGuideScreen(open.progress(), null, null, null);
+			for (Group group : overview.groups) {
 				for (Quest quest : group.quests()) {
 					if (quest.advancement().equals(open.advancement())) {
-						var overview = new QuestGuideScreen(open.progress(), null, null, null);
 						var chapter = new QuestGuideScreen(open.progress(), group, null, overview);
 						gui.setScreen(new QuestGuideScreen(open.progress(), group, quest, chapter));
 						return;
@@ -163,9 +165,9 @@ final class QuestGuideScreen extends Screen {
 	}
 
 	private void layoutOverview() {
-		int count = QuestGuide.GROUPS.size();
+		int count = this.groups.size();
 		for (int index = 0; index < count; index++) {
-			Group entry = QuestGuide.GROUPS.get(index);
+			Group entry = this.groups.get(index);
 			double angle = -Math.PI / 2 + index * Math.TAU / count;
 			Point point = new Point((int)Math.round(156 * Math.cos(angle)), (int)Math.round(87 * Math.sin(angle)));
 			int completed = this.completedQuests(entry);
@@ -181,8 +183,7 @@ final class QuestGuideScreen extends Screen {
 	private void layoutChapter() {
 		var layout = QuestGuideLayout.chapter(this.group);
 		for (var edge : layout.edges()) {
-			Quest target = this.group.quests().stream().filter(entry -> entry.id().equals(edge.target())).findFirst().orElseThrow();
-			this.links.add(new Link(edge.points(), this.progress(target).done()));
+			this.links.add(new Link(edge.points(), this.progress(edge.target()).done()));
 		}
 		for (Quest entry : this.group.quests()) {
 			Progress state = this.progress(entry);
@@ -430,8 +431,8 @@ final class QuestGuideScreen extends Screen {
 		} else if (this.group != null) {
 			status = message("overview_hint", this.completedQuests(this.group), this.group.quests().size());
 		} else {
-			int completed = QuestGuide.GROUPS.stream().mapToInt(this::completedQuests).sum();
-			int total = QuestGuide.GROUPS.stream().mapToInt(entry -> entry.quests().size()).sum();
+			int completed = this.groups.stream().mapToInt(this::completedQuests).sum();
+			int total = this.groups.stream().mapToInt(entry -> entry.quests().size()).sum();
 			status = message("overview_hint", completed, total);
 		}
 		int y = this.height - 16;

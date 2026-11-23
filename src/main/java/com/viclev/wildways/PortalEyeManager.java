@@ -55,6 +55,9 @@ public final class PortalEyeManager {
 			if (!state.is(Blocks.END_PORTAL_FRAME) || !state.getValue(EndPortalFrameBlock.HAS_EYE) || player.isSpectator()) {
 				return InteractionResult.PASS;
 			}
+			if (!WildwaysFeature.END.enabled() && state.getValue(PortalEyeStates.EYE_TYPE) == 0) {
+				return InteractionResult.PASS;
+			}
 
 			if (!level.isClientSide()) {
 				removeEye((ServerLevel)level, pos, state, player);
@@ -64,6 +67,7 @@ public final class PortalEyeManager {
 	}
 
 	public static InteractionResult rejectUnenchanted(UseOnContext context) {
+		if (!WildwaysFeature.END.enabled()) return InteractionResult.PASS;
 		BlockState state = context.getLevel().getBlockState(context.getClickedPos());
 		if (!state.is(Blocks.END_PORTAL_FRAME)) {
 			return InteractionResult.PASS;
@@ -77,6 +81,7 @@ public final class PortalEyeManager {
 	}
 
 	public static InteractionResult tryPlace(UseOnContext context) {
+		if (!FeatureState.itemAvailable(context.getItemInHand())) return InteractionResult.FAIL;
 		Level level = context.getLevel();
 		BlockPos pos = context.getClickedPos();
 		BlockState state = level.getBlockState(pos);
@@ -92,7 +97,8 @@ public final class PortalEyeManager {
 		PortalEyeData data = data(serverLevel);
 		ItemStack placedStack = context.getItemInHand();
 		PortalRing ring = findPortalRing(serverLevel, pos, state.getValue(EndPortalFrameBlock.FACING));
-		if (ring != null && ring.frames().stream().anyMatch(frame -> eyeInFrame(serverLevel, data, frame).is(placedStack.getItem()))) {
+		if (WildwaysConfig.DISTINCT_PORTAL_EYES.get() && requiredDistinctEyes() == 12 && ring != null
+			&& ring.frames().stream().anyMatch(frame -> eyeInFrame(serverLevel, data, frame).is(placedStack.getItem()))) {
 			Player player = context.getPlayer();
 			if (player != null) {
 				player.sendOverlayMessage(Component.translatable("message.wildways.duplicate_portal_eye"));
@@ -180,10 +186,12 @@ public final class PortalEyeManager {
 		Set<Item> found = new HashSet<>();
 		for (BlockPos frame : ring.frames()) {
 			Item eye = eyeInFrame(level, data, frame).getItem();
-			if (!ModItems.isPortalEye(eye) || !found.add(eye)) {
+			if (!ModItems.isPortalEye(eye)) {
 				return;
 			}
+			found.add(eye);
 		}
+		if (WildwaysConfig.DISTINCT_PORTAL_EYES.get() && found.size() < requiredDistinctEyes()) return;
 
 		for (BlockPos pos : portalInterior(ring.center())) {
 			level.destroyBlock(pos, false);
@@ -194,6 +202,24 @@ public final class PortalEyeManager {
 			XpProgression.awardOnce(player, "portal:minecraft:the_end", 75);
 			CollectorQuests.portalOpened(player);
 		}
+	}
+
+	static int requiredDistinctEyes() {
+		int count = 0;
+		for (Item eye : ModItems.PORTAL_EYES) {
+			if (eyeAvailable(eye)) count++;
+		}
+		return Math.min(12, count);
+	}
+
+	static boolean eyeAvailable(Item eye) {
+		if (!WildwaysFeature.itemAvailable(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(eye))) return false;
+		if (eye == ModItems.EYE_OF_THE_CREAKING) return WildwaysConfig.CREAKING_EYE_CHANCE.get() > 0;
+		if (eye == ModItems.EYE_OF_ENDERMITES) return WildwaysConfig.NEST_EYE_AVERAGE_TICKS.get() > 0;
+		if (eye == ModItems.ATTUNED_EYE_OF_VOLCANITE) {
+			return WildwaysConfig.VOLCANITE_ORE_GENERATION.get() || WildwaysConfig.VOLCANITE_BASTION_LOOT.get();
+		}
+		return true;
 	}
 
 	private static Iterable<BlockPos> portalInterior(BlockPos center) {

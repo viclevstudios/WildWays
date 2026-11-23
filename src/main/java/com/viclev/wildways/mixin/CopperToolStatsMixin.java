@@ -1,8 +1,10 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.FeatureState;
 import com.viclev.wildways.ProgressionItems;
 import com.viclev.wildways.ProgressionMaterials;
 import com.viclev.wildways.Wildways;
+import com.viclev.wildways.WildwaysConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -26,10 +28,16 @@ import java.util.function.BiConsumer;
 
 @Mixin(ItemStack.class)
 public abstract class CopperToolStatsMixin {
+	@Inject(method = "forEachModifier(Lnet/minecraft/world/entity/EquipmentSlotGroup;Lorg/apache/commons/lang3/function/TriConsumer;)V",
+		at = @At("HEAD"), cancellable = true)
+	private void wildways$ignoreDisabledEquipment(EquipmentSlotGroup slot, TriConsumer consumer,
+		org.spongepowered.asm.mixin.injection.callback.CallbackInfo ci) {
+		if (!FeatureState.itemAvailable((ItemStack) (Object) this)) ci.cancel();
+	}
 	@Inject(method = "getDestroySpeed", at = @At("RETURN"), cancellable = true)
 	private void wildways$adjustMiningSpeed(BlockState state, CallbackInfoReturnable<Float> cir) {
 		float speed = cir.getReturnValue();
-		if (speed == ToolMaterial.COPPER.speed() && isCopperTool()) {
+		if (speed == ToolMaterial.COPPER.speed() && WildwaysConfig.COPPER_TOOLS.get() && isCopperTool()) {
 			cir.setReturnValue(ToolMaterial.GOLD.speed());
 		} else if (speed > 1.0F) {
 			int penalties = ProgressionItems.strengthPenalties((ItemStack) (Object) this);
@@ -41,8 +49,8 @@ public abstract class CopperToolStatsMixin {
 
 	@Inject(method = "getMaxDamage", at = @At("RETURN"), cancellable = true)
 	private void wildways$lowerDurability(CallbackInfoReturnable<Integer> cir) {
-		if (isCopperTool()) cir.setReturnValue(100);
-		else {
+		if (WildwaysConfig.COPPER_TOOLS.get() && isCopperTool()) cir.setReturnValue(100);
+		else if (WildwaysConfig.GOLD_ARMOR.get()) {
 			String id = itemPath();
 			int durability = switch (id) {
 				case "golden_boots" -> 247;
@@ -69,6 +77,7 @@ public abstract class CopperToolStatsMixin {
 
 	@Unique
 	private void wildways$addGoldArmorBonus(EquipmentSlotGroup slot, BiConsumer<Holder<Attribute>, AttributeModifier> consumer) {
+		if (!WildwaysConfig.GOLD_ARMOR.get()) return;
 		String id = itemPath();
 		int bonus = switch (id) {
 			case "golden_chestplate" -> slot == EquipmentSlotGroup.CHEST ? 3 : 0;

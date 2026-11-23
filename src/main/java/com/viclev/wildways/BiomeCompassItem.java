@@ -33,6 +33,7 @@ public final class BiomeCompassItem extends Item {
 
 	@Override
 	public InteractionResult use(Level level, Player player, InteractionHand hand) {
+		if (!WildwaysFeature.BIOME_COMPASS.enabled()) return InteractionResult.PASS;
 		ItemStack compass = player.getItemInHand(hand);
 		if (compass.has(TARGET_BIOME)) {
 			return InteractionResult.PASS;

@@ -15,7 +15,7 @@ public final class EnchantingTableInteraction {
 
 	public static void initialize() {
 		UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
-			if (hand != InteractionHand.MAIN_HAND || player.isSpectator()
+			if (!WildwaysFeature.ENCHANTING.enabled() || hand != InteractionHand.MAIN_HAND || player.isSpectator()
 				|| !level.getBlockState(hit.getBlockPos()).is(Blocks.ENCHANTING_TABLE)) {
 				return InteractionResult.PASS;
 			}

@@ -25,6 +25,7 @@ public final class EnchantedBookDrops {
 	}
 
 	public static void initialize() {
+		if (!WildwaysFeature.ENCHANTING.enabled() || !WildwaysConfig.SPECIAL_MOB_BOOK_DROPS.get()) return;
 		LootTableEvents.MODIFY_DROPS.register((table, context, drops) -> {
 			DamageSource source = context.getOptional(LootContextParams.DAMAGE_SOURCE);
 			if (source != null && source.getEntity() instanceof Player
@@ -38,7 +39,7 @@ public final class EnchantedBookDrops {
 	}
 
 	public static void dropRaidBooksBeforeLeavingRaid(Raider raider, DamageSource source) {
-		if (raider.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)
+		if (WildwaysFeature.ENCHANTING.enabled() && WildwaysConfig.SPECIAL_MOB_BOOK_DROPS.get() && raider.level() instanceof ServerLevel level && level.getGameRules().get(GameRules.MOB_DROPS)
 			&& source.getEntity() instanceof Player && raider.hasActiveRaid()
 			&& (raider instanceof Pillager || raider instanceof Vindicator)) {
 			dropWithChance(level, raider, Enchantments.QUICK_CHARGE, 0.05F);

@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.FeatureState;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.viclev.wildways.ProgressionItems;
@@ -16,6 +17,11 @@ import org.spongepowered.asm.mixin.injection.At;
 public abstract class AmethystTradePriceMixin {
 	@Shadow
 	public abstract ItemStack getResult();
+
+	@ModifyReturnValue(method = "isOutOfStock", at = @At("RETURN"))
+	private boolean wildways$disableUnavailableOffer(boolean outOfStock) {
+		return outOfStock || !FeatureState.itemAvailable(this.getResult());
+	}
 
 	@ModifyReturnValue(method = "getBaseCostA", at = @At("RETURN"))
 	private ItemStack wildways$displayAmethystBasePrice(ItemStack original) {

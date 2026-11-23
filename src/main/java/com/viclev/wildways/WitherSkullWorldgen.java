@@ -35,6 +35,10 @@ public final class WitherSkullWorldgen {
 	}
 
 	public static List<Replacement> choose(WorldGenLevel level, StructureStart start, boolean ancientCity) {
+		if (!WildwaysFeature.WITHER_SKULLS.enabled()) return List.of();
+		if (ancientCity ? !WildwaysConfig.ANCIENT_CITY_SKULLS.get() : !WildwaysConfig.BASTION_SKULLS.get()) {
+			return List.of();
+		}
 		RandomSource random = RandomSource.create(level.getSeed() ^ start.getChunkPos().pack() ^ (ancientCity ? SCULK_SALT : GOLD_SALT));
 		if (ancientCity && random.nextInt(3) != 0) {
 			return List.of();

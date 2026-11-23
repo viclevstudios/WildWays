@@ -1,6 +1,7 @@
 package com.viclev.wildways.mixin;
 
 import com.viclev.wildways.EnchantingRules;
+import com.viclev.wildways.WildwaysFeature;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -17,12 +18,13 @@ import java.util.function.Consumer;
 public class RecipeBookEnchantmentsMixin {
 	@ModifyVariable(method = "setEnchantments", at = @At("HEAD"), argsOnly = true)
 	private static ItemEnchantments wildways$removeBookLevels(ItemEnchantments enchantments, ItemStack stack, ItemEnchantments original) {
-		return stack.is(Items.ENCHANTED_BOOK) ? EnchantingRules.normalizeBook(enchantments) : enchantments;
+		return stack.is(Items.ENCHANTED_BOOK) && WildwaysFeature.ENCHANTING.enabled()
+			? EnchantingRules.normalizeBook(enchantments) : enchantments;
 	}
 
 	@Inject(method = "updateEnchantments", at = @At("RETURN"), cancellable = true)
 	private static void wildways$normalizeGeneratedBook(ItemStack stack, Consumer<ItemEnchantments.Mutable> consumer, CallbackInfoReturnable<ItemEnchantments> cir) {
-		if (stack.is(Items.ENCHANTED_BOOK)) {
+		if (stack.is(Items.ENCHANTED_BOOK) && WildwaysFeature.ENCHANTING.enabled()) {
 			ItemEnchantments normalized = EnchantingRules.normalizeBook(cir.getReturnValue());
 			stack.set(DataComponents.STORED_ENCHANTMENTS, normalized);
 			cir.setReturnValue(normalized);

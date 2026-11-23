@@ -89,23 +89,23 @@ public final class ProgressionItems {
 	}
 
 	public static boolean isAmethystArmor(Item item) {
-		return AMETHYST_SET.contains(item);
+		return WildwaysFeature.AMETHYST.enabled() && AMETHYST_SET.contains(item);
 	}
 
 	public static boolean hasAmethystHeritage(ItemStack stack) {
-		return hasHeritage(stack, "wildways_amethyst_heritage");
+		return WildwaysFeature.AMETHYST.enabled() && hasHeritage(stack, "wildways_amethyst_heritage");
 	}
 
 	public static boolean hasQuartzHeritage(ItemStack stack) {
-		return hasHeritage(stack, "wildways_quartz_heritage");
+		return WildwaysFeature.QUARTZ.enabled() && hasHeritage(stack, "wildways_quartz_heritage");
 	}
 
 	public static boolean hasGoldHeritage(ItemStack stack) {
-		return hasHeritage(stack, "wildways_gold_heritage");
+		return WildwaysFeature.GOLD_REFINEMENT.enabled() && hasHeritage(stack, "wildways_gold_heritage");
 	}
 
 	public static boolean hasVolcaniteHeritage(ItemStack stack) {
-		return hasHeritage(stack, "wildways_volcanite_heritage");
+		return WildwaysFeature.VOLCANITE.enabled() && hasHeritage(stack, "wildways_volcanite_heritage");
 	}
 
 	public static boolean isVolcaniteEquipment(Item item) {
@@ -126,8 +126,13 @@ public final class ProgressionItems {
 			return 0;
 		}
 
-		int penalties = hasVolcaniteHeritage(stack) ? 1 : 0;
-		return hasGoldHeritage(stack) ? penalties : penalties + 1;
+		boolean fromVolcanite = hasVolcaniteHeritage(stack);
+		boolean goldPathAvailable = WildwaysFeature.GOLD_REFINEMENT.enabled() && WildwaysFeature.DIAMOND_REFINEMENT.enabled();
+		int penalties = fromVolcanite ? 1 : 0;
+		if ((goldPathAvailable || fromVolcanite) && !hasGoldHeritage(stack)) {
+			penalties++;
+		}
+		return penalties;
 	}
 
 	private static boolean hasHeritage(ItemStack stack, String key) {
@@ -140,7 +145,7 @@ public final class ProgressionItems {
 	}
 
 	public static boolean isAmethystTool(Item item) {
-		return AMETHYST_TOOLS.contains(item);
+		return WildwaysFeature.AMETHYST.enabled() && AMETHYST_TOOLS.contains(item);
 	}
 
 	public static boolean isAmethystGear(Item item) {

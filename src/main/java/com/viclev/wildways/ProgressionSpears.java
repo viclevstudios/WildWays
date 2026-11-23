@@ -42,6 +42,7 @@ public final class ProgressionSpears {
 	}
 
 	public static void initialize() {
+		if (!WildwaysConfig.GOLD_TOOLS_AND_SPEAR.get()) return;
 		// Modify the vanilla item so existing spears, loot and trades all use the new gold tier.
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(Items.GOLDEN_SPEAR, components -> {
 			components.set(DataComponents.MAX_DAMAGE, ProgressionMaterials.GOLD_TOOL_DURABILITY);

@@ -24,7 +24,6 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.EnchantingTableBlock;
-import net.minecraft.world.level.block.entity.BlockEntity;
 
 /** Recipe-driven enchanting; all costs are checked again before a result is taken. */
 public class WildwaysEnchantingMenu extends AbstractContainerMenu {
@@ -34,17 +33,11 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 	private final ContainerLevelAccess access;
 	private final DataSlot selection = DataSlot.standalone();
 	private final DataSlot shelves = DataSlot.standalone();
+	private final DataSlot requiredShelves = DataSlot.standalone();
 	private final DataSlot cost = DataSlot.standalone();
 	private final DataSlot status = DataSlot.standalone();
 	private final ResultContainer result = new ResultContainer();
-	private boolean loadingStoredItems;
-	private final SimpleContainer input = new SimpleContainer(5) {
-		@Override
-		public void setChanged() {
-			super.setChanged();
-			WildwaysEnchantingMenu.this.slotsChanged(this);
-		}
-	};
+	private final SimpleContainer input;
 
 	public WildwaysEnchantingMenu(int id, Inventory inventory) {
 		this(id, inventory, ContainerLevelAccess.NULL);
@@ -54,6 +47,12 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 		super(ModMenuTypes.ENCHANTING, id);
 		this.owner = inventory.player;
 		this.access = access;
+		this.input = WorkstationInputs.forMenu(access, new SimpleContainer(5) {
+			@Override
+			public void setChanged() {
+				WildwaysEnchantingMenu.this.slotsChanged(this);
+			}
+		});
 		for (int index = 0; index < 5; index++) {
 			final int inputIndex = index;
 			this.addSlot(new Slot(this.input, index, 8 + index * 22, 70) {
@@ -97,19 +96,10 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 		this.addStandardInventorySlots(inventory, 8, 118);
 		this.addDataSlot(this.selection);
 		this.addDataSlot(this.shelves);
+		this.addDataSlot(this.requiredShelves);
 		this.addDataSlot(this.cost);
 		this.addDataSlot(this.status);
-		if (!inventory.player.level().isClientSide()) {
-			this.access.execute((level, pos) -> {
-				BlockEntity blockEntity = level.getBlockEntity(pos);
-				if (blockEntity instanceof WorkstationInventory stored) {
-					this.loadingStoredItems = true;
-					for (int i = 0; i < 5; i++) this.input.setItem(i, stored.getItem(i).copy());
-					this.loadingStoredItems = false;
-					this.updateResult();
-				}
-			});
-		}
+		WorkstationInputs.menuOpened(access, this.input, this);
 	}
 
 	public List<Holder<Enchantment>> recipes() {
@@ -122,6 +112,7 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 	}
 
 	public int shelfCount() { return this.shelves.get(); }
+	public int requiredShelves() { return this.requiredShelves.get(); }
 	public int experienceCost() { return this.cost.get(); }
 	public int status() { return this.status.get(); }
 	public int runeTier() { return EnchantingItems.runeTier(this.input.getItem(RUNE)); }
@@ -143,7 +134,10 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 			}
 		}
 		this.shelves.set(shelfCount);
-		this.cost.set(0);
+		int effectiveTier = this.effectiveTier();
+		this.requiredShelves.set(EnchantingRules.requiredShelves(effectiveTier));
+		int xpCost = EnchantingRules.experienceCost(effectiveTier, this.hasCatalyst());
+		this.cost.set(xpCost);
 		this.status.set(0);
 		ItemStack target = this.input.getItem(TARGET);
 		Holder<Enchantment> enchantment = this.selectedEnchantment();
@@ -155,13 +149,12 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 			this.status.set(6);
 			return null;
 		}
-		int effectiveTier = EnchantingRules.effectiveTier(enchantment, tier);
 		int enchantmentLevel = EnchantingRules.enchantmentLevel(enchantment, tier);
 		if (!EnchantingRules.compatible(target, enchantment, enchantmentLevel)) {
 			this.status.set(1);
 			return null;
 		}
-		if (shelfCount < EnchantingRules.requiredShelves(effectiveTier)) {
+		if (shelfCount < this.requiredShelves.get()) {
 			this.status.set(2);
 			return null;
 		}
@@ -170,8 +163,6 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 			this.status.set(3);
 			return null;
 		}
-		int xpCost = EnchantingRules.experienceCost(effectiveTier, !catalyst.isEmpty());
-		this.cost.set(xpCost);
 		if (!this.owner.hasInfiniteMaterials() && this.owner.experienceLevel < xpCost) {
 			this.status.set(4);
 			return null;
@@ -184,12 +175,7 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 
 	@Override
 	public void slotsChanged(Container container) {
-		if (container == this.input && this.owner != null && !this.owner.level().isClientSide() && !this.loadingStoredItems) {
-			this.access.execute((level, pos) -> {
-				if (level.getBlockEntity(pos) instanceof WorkstationInventory stored) {
-					for (int i = 0; i < 5; i++) stored.setItem(i, this.input.getItem(i).copy());
-				}
-			});
+		if (container == this.input && !this.owner.level().isClientSide()) {
 			this.updateResult();
 		}
 	}
@@ -217,7 +203,7 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 		this.input.getItem(LAPIS).consume(1, player);
 		this.input.getItem(RUNE).consume(1, player);
 		ItemStack catalyst = this.input.getItem(CATALYST);
-		if (!catalyst.isEmpty() && !player.hasInfiniteMaterials()) {
+		if (recipe.discounted() && !player.hasInfiniteMaterials()) {
 			int damage = catalyst.getDamageValue() + 1;
 			if (damage >= catalyst.getMaxDamage()) {
 				catalyst.shrink(1);
@@ -281,12 +267,17 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 
 	@Override
 	public boolean stillValid(Player player) {
-		return stillValid(this.access, player, Blocks.ENCHANTING_TABLE);
+		return this.input instanceof WorkstationInputs shared ? shared.stillValid(player) : stillValid(this.access, player, Blocks.ENCHANTING_TABLE);
 	}
 
 	@Override
 	public void removed(Player player) {
 		super.removed(player);
+		if (this.input instanceof WorkstationInputs shared) {
+			shared.removeViewer(this);
+		} else if (!player.level().isClientSide()) {
+			this.clearContainer(player, this.input);
+		}
 	}
 
 	private record Recipe(ItemStack output, int cost, int enchantmentLevel, boolean discounted) {

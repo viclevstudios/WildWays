@@ -17,6 +17,8 @@ public class Wildways implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		WildwaysConfig.initialize();
+		FeatureState.initialize();
 		ModEntityTypes.initialize();
 		ModBlocks.initialize();
 		WitherSkulls.initialize();

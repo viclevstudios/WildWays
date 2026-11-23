@@ -48,8 +48,20 @@ final class AmethystEquipmentTrades {
 			return;
 		}
 
-		// New default offers use JSON. This also covers saved and experimental diamond offers.
+		boolean convert = WildwaysFeature.AMETHYST.enabled();
+		Item masterEquipment = masterEquipment(villager);
+		boolean checkMasterOffer = masterBookAdded && villager.getVillagerData().level() >= 5 && masterEquipment != null;
+		if (!convert && !checkMasterOffer) return;
 		MerchantOffers offers = villager.getOffers();
+		if (convert) convertDiamondOffers(offers);
+		if (checkMasterOffer && offers.stream().noneMatch(offer -> offer.getResult().is(masterEquipment)
+			|| offer.getResult().is(AMETHYST_EQUIVALENTS.get(masterEquipment)))) {
+			restoreMasterEquipment(level, villager, offers, profession.is(VillagerProfession.TOOLSMITH) ? MASTER_PICKAXE : MASTER_SWORD);
+		}
+	}
+
+	// New default offers use JSON. This also covers saved and experimental diamond offers.
+	private static void convertDiamondOffers(MerchantOffers offers) {
 		for (int index = 0; index < offers.size(); index++) {
 			MerchantOffer old = offers.get(index);
 			Item replacement = AMETHYST_EQUIVALENTS.get(old.getResult().getItem());
@@ -60,21 +72,15 @@ final class AmethystEquipmentTrades {
 				offers.set(index, updated);
 			}
 		}
-
-		Item masterEquipment = masterEquipment(villager);
-		if (masterBookAdded && villager.getVillagerData().level() >= 5 && masterEquipment != null
-			&& offers.stream().noneMatch(offer -> offer.getResult().is(masterEquipment))) {
-			restoreMasterEquipment(level, villager, offers, profession.is(VillagerProfession.TOOLSMITH) ? MASTER_PICKAXE : MASTER_SWORD);
-		}
 	}
 
 	static @Nullable Item masterEquipment(Villager villager) {
 		var profession = villager.getVillagerData().profession();
 		if (profession.is(VillagerProfession.TOOLSMITH)) {
-			return ProgressionItems.AMETHYST_PICKAXE;
+			return Items.DIAMOND_PICKAXE;
 		}
 		if (profession.is(VillagerProfession.WEAPONSMITH)) {
-			return ProgressionItems.AMETHYST_SWORD;
+			return Items.DIAMOND_SWORD;
 		}
 		return null;
 	}

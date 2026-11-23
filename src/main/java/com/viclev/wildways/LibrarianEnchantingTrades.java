@@ -35,6 +35,7 @@ public final class LibrarianEnchantingTrades {
 	}
 
 	public static void initialize() {
+		if (!WildwaysFeature.ENCHANTING.enabled()) return;
 		UseEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
 			if (!(entity instanceof Villager villager) || !villager.getVillagerData().profession().is(VillagerProfession.LIBRARIAN)
 				|| player.isSpectator() || villager.isBaby() || !villager.isAlive()) {

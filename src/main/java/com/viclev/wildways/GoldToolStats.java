@@ -22,6 +22,7 @@ public final class GoldToolStats {
 	}
 
 	public static void initialize() {
+		if (!WildwaysConfig.GOLD_TOOLS_AND_SPEAR.get()) return;
 		DefaultItemComponentEvents.MODIFY.register(context -> context.modify(ProgressionItems.GOLD_TOOLS, (components, lookup, item) -> {
 			components.set(DataComponents.MAX_DAMAGE, ProgressionMaterials.GOLD_TOOL_DURABILITY);
 			components.set(DataComponents.ENCHANTABLE, new Enchantable(ProgressionMaterials.GOLD_TOOL.enchantmentValue()));

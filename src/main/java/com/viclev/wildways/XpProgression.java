@@ -42,6 +42,7 @@ public final class XpProgression {
 	}
 
 	public static void initialize() {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		ServerLivingEntityEvents.AFTER_DEATH.register((victim, source) -> {
 			Entity attacker = source.getEntity();
 			if (attacker instanceof Projectile projectile && projectile.getOwner() != null) {
@@ -67,6 +68,7 @@ public final class XpProgression {
 	}
 
 	public static void awardHoneyHarvest(ServerPlayer player, boolean honeycomb) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		String harvest = honeycomb ? "honeycomb" : "honey";
 		player.giveExperiencePoints(2);
 		awardOnce(player, "first_honey:" + harvest, honeycomb ? 10 : 5);
@@ -97,6 +99,7 @@ public final class XpProgression {
 	}
 
 	public static boolean claimFirstBreed(Animal animal, Animal other) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return false;
 		ServerPlayer player = animal.getLoveCause();
 		if (player == null) {
 			player = other.getLoveCause();
@@ -132,6 +135,7 @@ public final class XpProgression {
 	}
 
 	public static void awardEggHatch(ServerLevel level, net.minecraft.core.BlockPos pos, EntityType<?> eggType) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		Player nearest = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 32.0,
 			candidate -> candidate instanceof ServerPlayer);
 		if (nearest instanceof ServerPlayer player) {
@@ -141,6 +145,7 @@ public final class XpProgression {
 	}
 
 	public static void awardNetherPortalOpening(net.minecraft.world.item.context.UseOnContext context) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		if (!(context.getPlayer() instanceof ServerPlayer player) || !(context.getLevel() instanceof ServerLevel level)) {
 			return;
 		}
@@ -155,6 +160,7 @@ public final class XpProgression {
 	}
 
 	public static boolean awardFirstBeaconActivation(ServerLevel level, net.minecraft.core.BlockPos pos) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return false;
 		Player nearest = level.getNearestPlayer(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, 32.0,
 			candidate -> candidate instanceof ServerPlayer);
 		if (nearest instanceof ServerPlayer player) {
@@ -165,12 +171,14 @@ public final class XpProgression {
 	}
 
 	public static void awardArmorTrim(Player player, ItemStack result) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		if (player instanceof ServerPlayer serverPlayer && result.has(net.minecraft.core.component.DataComponents.TRIM)) {
 			serverPlayer.giveExperiencePoints(5);
 		}
 	}
 
 	public static void awardMetalSmelting(Player player, ItemStack result) {
+		if (!WildwaysConfig.SURVIVAL_XP_BONUSES.get()) return;
 		if (!(player instanceof ServerPlayer serverPlayer)) {
 			return;
 		}
@@ -187,7 +195,7 @@ public final class XpProgression {
 	}
 
 	public static void awardOnce(ServerPlayer player, String key, int xp) {
-		if (claim(player, key)) {
+		if (WildwaysConfig.SURVIVAL_XP_BONUSES.get() && claim(player, key)) {
 			player.giveExperiencePoints(xp);
 		}
 	}
