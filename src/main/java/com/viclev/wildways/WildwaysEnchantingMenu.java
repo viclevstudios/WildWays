@@ -23,7 +23,6 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.EnchantingTableBlock;
 
 /** Recipe-driven enchanting; all costs are checked again before a result is taken. */
 public class WildwaysEnchantingMenu extends AbstractContainerMenu {
@@ -84,7 +83,7 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 			public boolean mayPickup(Player player) {
 				return player.level().isClientSide()
 					? WildwaysEnchantingMenu.this.status.get() == 5
-					: WildwaysEnchantingMenu.this.recipe() != null;
+					: WildwaysEnchantingMenu.this.recipe(true) != null;
 			}
 
 			@Override
@@ -122,17 +121,12 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 	}
 	public boolean hasCatalyst() { return this.input.getItem(CATALYST).is(EnchantingItems.CATALYST); }
 
-	private Recipe recipe() {
-		return this.access.evaluate((level, pos) -> Optional.ofNullable(this.recipeAt(level, pos)), Optional.<Recipe>empty()).orElse(null);
+	private Recipe recipe(boolean verifyForPickup) {
+		return this.access.evaluate((level, pos) -> Optional.ofNullable(this.recipeAt(level, pos, verifyForPickup)), Optional.<Recipe>empty()).orElse(null);
 	}
 
-	private Recipe recipeAt(Level level, BlockPos pos) {
-		int shelfCount = 0;
-		for (var offset : EnchantingTableBlock.BOOKSHELF_OFFSETS) {
-			if (EnchantingTableBlock.isValidBookShelf(level, pos, offset)) {
-				shelfCount++;
-			}
-		}
+	private Recipe recipeAt(Level level, BlockPos pos, boolean verifyForPickup) {
+		int shelfCount = level.getBlockEntity(pos) instanceof EnchantingTableShelves table ? table.wildways$countShelves(verifyForPickup) : 0;
 		this.shelves.set(shelfCount);
 		int effectiveTier = this.effectiveTier();
 		this.requiredShelves.set(EnchantingRules.requiredShelves(effectiveTier));
@@ -181,7 +175,7 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 	}
 
 	private void updateResult() {
-		Recipe recipe = this.recipe();
+		Recipe recipe = this.recipe(false);
 		this.result.setItem(0, recipe == null ? ItemStack.EMPTY : recipe.output());
 	}
 
@@ -194,7 +188,8 @@ public class WildwaysEnchantingMenu extends AbstractContainerMenu {
 	}
 
 	private void consumeRecipe(Player player) {
-		Recipe recipe = this.recipe();
+		// The result slot's mayPickup already refreshed the shelves for this transaction.
+		Recipe recipe = this.recipe(false);
 		if (recipe == null) {
 			return;
 		}

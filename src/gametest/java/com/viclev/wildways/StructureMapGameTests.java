@@ -26,6 +26,7 @@ import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.Vec3;
 
+import java.util.HashSet;
 import java.util.List;
 
 public final class StructureMapGameTests {
@@ -91,6 +92,27 @@ public final class StructureMapGameTests {
 		UseEntityCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND, trader, null);
 		helper.assertTrue(offers.size() == before + 2 && offers.getLast() == mapOffer && mapOffer.isOutOfStock(),
 			"The same map, price and stock must persist when the trade menu reopens");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void quarantineGroundSamplingWeightsPartialCellsAndChecksSteepSites(GameTestHelper helper) {
+		var footprint = new HashSet<BlockPos>();
+		BlockPos.betweenClosed(0, 0, 0, 4, 0, 3).forEach(pos -> footprint.add(pos.immutable()));
+		var measured = new HashSet<BlockPos>();
+		int gentle = QuarantineGroundSampler.averageHeight(footprint, pos -> {
+			measured.add(pos);
+			return pos.getX() == 4 ? -8 : -10;
+		});
+		helper.assertValueEqual(gentle, -10, "The smaller edge cell must carry less weight, including below zero");
+		helper.assertValueEqual(measured.size(), 2, "Gentle terrain needs one query per occupied cell");
+		measured.clear();
+		int steep = QuarantineGroundSampler.averageHeight(footprint, pos -> {
+			helper.assertTrue(measured.add(pos), "Each ground column should be queried at most once");
+			return pos.getX() * 4;
+		});
+		helper.assertValueEqual(steep, 8, "Steep terrain must keep the exact footprint average");
+		helper.assertTrue(measured.equals(footprint), "Steep sites must sample every occupied column");
 		helper.succeed();
 	}
 

@@ -1,5 +1,6 @@
 package com.viclev.wildways.mixin;
 
+import com.viclev.wildways.QuarantineGroundSampler;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -129,23 +130,16 @@ public abstract class JigsawPlacementLocalTerrainMixin {
 			return 0;
 		}
 
-		Set<Long> footprint = new HashSet<>();
+		Set<BlockPos> footprint = new HashSet<>();
 		for (StructureTemplate.StructureBlockInfo block : blocks) {
 			if (!block.state().isAir() && block.pos().getY() == baseY) {
-				BlockPos transformed = StructureTemplate.transform(block.pos(), Mirror.NONE, piece.getRotation(), BlockPos.ZERO).offset(piece.getPosition());
-				footprint.add(BlockPos.asLong(transformed.getX(), 0, transformed.getZ()));
+				footprint.add(block.pos());
 			}
 		}
-		if (footprint.isEmpty()) {
-			return 0;
-		}
-
-		long totalHeight = 0;
-		for (long column : footprint) {
-			BlockPos pos = BlockPos.of(column);
-			totalHeight += chunkGenerator.getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, heightAccessor, randomState) - 1;
-		}
-		int targetBaseY = (int) Math.floorDiv(totalHeight, footprint.size());
+		int targetBaseY = QuarantineGroundSampler.averageHeight(footprint, column -> {
+			BlockPos pos = StructureTemplate.transform(column, Mirror.NONE, piece.getRotation(), BlockPos.ZERO).offset(piece.getPosition());
+			return chunkGenerator.getFirstFreeHeight(pos.getX(), pos.getZ(), Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, heightAccessor, randomState) - 1;
+		});
 		return targetBaseY - (piece.getPosition().getY() + baseY);
 	}
 }

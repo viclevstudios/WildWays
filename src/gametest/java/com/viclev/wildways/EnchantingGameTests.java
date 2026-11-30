@@ -314,6 +314,34 @@ public class EnchantingGameTests {
 	}
 
 	@GameTest
+	public void bookshelfPreviewsRefreshEveryTenTicksForBothViewers(GameTestHelper helper) {
+		Player first = this.player(helper, 10);
+		var menu = this.table(helper, first, 0);
+		this.inputs(helper, menu, Enchantments.EFFICIENCY, 2);
+		for (BlockPos offset : EnchantingTableBlock.BOOKSHELF_OFFSETS.subList(0, 5)) {
+			helper.setBlock(TABLE.offset(offset), Blocks.BOOKSHELF);
+		}
+		var second = new WildwaysEnchantingMenu(2, this.player(helper, 10).getInventory(),
+			ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(TABLE)));
+		helper.assertValueEqual(second.shelfCount(), 0, "Second viewer must reuse the table's previous scan");
+		helper.runAfterDelay(9, () -> {
+			menu.broadcastChanges();
+			helper.assertFalse(menu.getSlot(5).hasItem(), "Preview should reuse the scan through tick nine");
+		});
+		helper.runAfterDelay(10, () -> {
+			menu.broadcastChanges();
+			second.broadcastChanges();
+			helper.assertTrue(menu.getSlot(5).hasItem() && second.getSlot(5).hasItem(), "Both previews must refresh on tick ten");
+			helper.setBlock(TABLE.offset(EnchantingTableBlock.BOOKSHELF_OFFSETS.getFirst()), Blocks.AIR);
+			helper.assertTrue(menu.quickMoveStack(first, 5).isEmpty() && first.experienceLevel == 10
+				&& menu.getSlot(0).hasItem(), "Shift-click must verify changed shelves before transferring the tool");
+			second.broadcastChanges();
+			helper.assertValueEqual(second.shelfCount(), 4, "Pickup must refresh the count for both viewers");
+			helper.succeed();
+		});
+	}
+
+	@GameTest
 	public void preciousEnchantmentsNeedGoldRuneAndLiveBookshelfChecks(GameTestHelper helper) {
 		Player player = this.player(helper, 20);
 		WildwaysEnchantingMenu menu = this.table(helper, player, 10);
