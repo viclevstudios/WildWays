@@ -1,7 +1,7 @@
 {
   "parent": "wildways:block/gold_ripened/template_stem_fruit",
   "textures": {
-    "stem": "minecraft:block/pumpkin_stem",
-    "upperstem": "minecraft:block/attached_pumpkin_stem"
+    "stem": "wildways:block/gold_ripened/pumpkin_stem",
+    "upperstem": "wildways:block/gold_ripened/attached_pumpkin_stem"
   }
 }

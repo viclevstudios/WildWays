@@ -1,6 +1,6 @@
 {
   "parent": "wildways:block/gold_ripened/template_crop",
   "textures": {
-    "crop": "minecraft:block/beetroots_stage3"
+    "crop": "wildways:block/gold_ripened/beetroots_stage3"
   }
 }

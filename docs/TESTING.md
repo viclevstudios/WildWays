@@ -37,7 +37,7 @@ Run `.\gradlew.bat runGameTest` for the Fabric test server. This uses a separate
 - Grow several rows of crops directly beside mature torchflowers or pitcher crops. Harvest them until a level-two seed appears, then replant and check that the next harvest keeps the level. Craft bread from three level-two wheat, then replace one with normal wheat. Try the same distinction in an automated Crafter.
 - Let one row next to a mature torchflower ripen naturally and finish another with bone meal. Only the naturally ripened row can yield the first Gold-Ripened seeds. Plant one of those seeds, ripen it with bone meal and check that its harvest is Gold-Ripened.
 - Harvest a ripe pitcher crop on compost with and without Fortune and count two pods in either case. Grow a melon from level-two seeds on compost, harvest the fruit with Silk Touch and check that the placed block, slices and crafted seeds retain level two.
-- Compare ordinary and Gold-Ripened crops at the same age. The Gold-Ripened foliage should be taller. Compare the gold item sparkles with rich fish. The placed melon and pumpkin blocks should retain their vanilla appearance.
+- Compare ordinary and Gold-Ripened wheat, carrots, potatoes, beetroots and sweet berry bushes at every age. The Gold-Ripened foliage should develop extra leaves and stems, reach approximately 1.5 blocks when mature, and have crisp pixels without stretched leaves. Grow Gold-Ripened melon and pumpkin stems through all eight ages, then let them attach fruit in each horizontal direction. Check that the stalk stays planted and the bent stem connects toward the fruit. Compare the gold item sparkles with rich fish. The placed melon and pumpkin blocks should retain their vanilla appearance.
 
 Use these commands to give yourself Gold-Ripened planting stock. For crops that double as food, set the food component to the same values as the harvest so the stacks can merge.
 
@@ -51,7 +51,7 @@ Use these commands to give yourself Gold-Ripened planting stock. For crops that 
 /give @s minecraft:sweet_berries[wildways:level_two_crop={},minecraft:food={nutrition:3,saturation:1.0}] 16
 ```
 
-Gold-Ripened world models live in `assets/wildways/models/block/gold_ripened/`. Each growth-stage model has its own texture reference. To use a custom sprite, put its PNG in `assets/wildways/textures/block/gold_ripened/` and point that model's `crop`, `cross`, `stem` or `upperstem` texture entry at it. The shared templates set the height.
+Gold-Ripened world models live in `assets/wildways/models/block/gold_ripened/` and use the 28 custom PNGs in `assets/wildways/textures/block/gold_ripened/`. The sprites are 16 × 32 pixels: the top eight rows are transparent padding, and the bottom 24 rows provide the plant area. Full-height models map vertical UVs 4–16 onto 24 model units, preserving the original pixel density. Younger melon and pumpkin stems sample a tip-aligned three-pixel increment per age from their shared straight-stem sprite. Attached stems use a separate bent sprite. See [Gold-Ripened texture notes](GOLD_RIPENED_TEXTURES.md) for asset provenance and editing conventions.
 
 ## Structure Maps
 
