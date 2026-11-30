@@ -1,6 +1,6 @@
 {
   "parent": "wildways:block/gold_ripened/template_crop",
   "textures": {
-    "crop": "minecraft:block/wheat_stage7"
+    "crop": "wildways:block/gold_ripened/wheat_stage7"
   }
 }
