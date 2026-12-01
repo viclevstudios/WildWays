@@ -6,16 +6,16 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "wildways:cycad"
+          "name": "wildways:horsetail"
         }
       ],
       "condition": {
         "type": "minecraft:inverted",
         "term": {
           "type": "minecraft:match_block",
-          "blocks": "wildways:cycad",
+          "blocks": "wildways:horsetail",
           "state": {
-            "age": "7"
+            "age": "3"
           }
         }
       }
@@ -25,7 +25,7 @@
       "entries": [
         {
           "type": "minecraft:item",
-          "name": "wildways:cycad",
+          "name": "wildways:horsetail",
           "modifier": [
             {
               "type": "minecraft:set_count",
@@ -78,9 +78,9 @@
       ],
       "condition": {
         "type": "minecraft:match_block",
-        "blocks": "wildways:cycad",
+        "blocks": "wildways:horsetail",
         "state": {
-          "age": "7"
+          "age": "3"
         }
       }
     }

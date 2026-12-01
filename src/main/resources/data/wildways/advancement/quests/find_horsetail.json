@@ -4,7 +4,7 @@
       "trigger": "minecraft:thrown_item_picked_up_by_player",
       "conditions": {
         "item": {
-          "items": "wildways:cycad"
+          "items": "wildways:horsetail"
         },
         "entity": {
           "type": "minecraft:entity_properties",

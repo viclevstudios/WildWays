@@ -16,7 +16,7 @@ public enum WildwaysFeature {
 	QUARANTINE(WildwaysConfig.ENABLE_QUARANTINE),
 	LIGHT_SENSOR(WildwaysConfig.ENABLE_LIGHT_SENSOR),
 	BAIT(WildwaysConfig.ENABLE_BAIT),
-	CYCAD(WildwaysConfig.ENABLE_CYCAD),
+	HORSETAIL(WildwaysConfig.ENABLE_HORSETAIL),
 	COMPOST(WildwaysConfig.ENABLE_COMPOST),
 	GOLD_RIPENING(WildwaysConfig.ENABLE_GOLD_RIPENING),
 	ENCHANTING(WildwaysConfig.ENABLE_ENCHANTING),
@@ -95,7 +95,7 @@ public enum WildwaysFeature {
 		if (path.endsWith("_map")) return MAPS.enabled();
 		if (path.equals("light_sensor")) return LIGHT_SENSOR.enabled();
 		if (path.equals("beetroot_dough") || path.equals("candied_bait")) return BAIT.enabled();
-		if (path.equals("cycad")) return CYCAD.enabled();
+		if (path.equals("horsetail")) return HORSETAIL.enabled();
 		if (path.equals("compost") || path.equals("compost_farmland")) return COMPOST.enabled();
 		if (path.startsWith("rune_") || path.equals("enchanting_catalyst")) return ENCHANTING.enabled();
 		if (path.endsWith("_arrow")) return ARROWS.enabled();

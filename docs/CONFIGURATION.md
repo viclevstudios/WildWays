@@ -43,7 +43,7 @@ Jeder Schalter hat den Standardwert `true`. Setze ihn auf `false`, um das Featur
 | `quarantineGrounds` | Natürliche Generierung der Struktur in neuen Chunks |
 | `lightSensor` | Rezept, Anzeige und Redstone-Signal |
 | `fishingBait` | Köderrezepte, Laden der Angel, Köderverbrauch und Köderwirkung |
-| `cycad` | Cycads als Schnüfflerfund und Nutzpflanze |
+| `horsetail` | Schachtelhalm als Schnüfflerfund und Nutzpflanze. |
 | `compost` | Neue Kompostchargen und das Anlegen von Kompostäckern |
 | `goldRipening` | Natürliche Entstehung goldgereiften Saatguts |
 | `runeEnchanting` | Runen, Katalysator, neuer Tisch, WildWays-Buchquellen und Materialreparatur. Schaltet den Vanilla-Verzauberungstisch und Vanilla-Mending wieder frei. |
@@ -223,7 +223,7 @@ Lege im Hauptordner des Packs diese `pack.mcmeta` für die Minecraft-Version aus
 | Quarantänegelände | `wildways/tags/worldgen/biome/has_structure/quarantine_grounds.json` bestimmt die Biome. `wildways/worldgen/structure_set/quarantine_grounds.json` bestimmt Abstand und Platzierung. `wildways/worldgen/template_pool/` bestimmt die Gebäudemischung. |
 | Entdeckerkarten und Lichtsensor | `wildways/recipe/light_sensor.json` für das Lichtsensor-Rezept. Struktur-Tags unter `wildways/tags/worldgen/structure/` bestimmen die benannten WildWays-Kartenziele. |
 | Köder | `wildways/recipe/load_*.json` enthält `result.components["wildways:fishing_bait"].charges` mit zulässigen Werten von 1 bis 16. Die Rezepte für die Köder selbst liegen daneben. |
-| Schnüffler, Cycad, Kompost und Ernte | `minecraft/loot_table/gameplay/sniffer_digging.json` für die drei Fundgewichte. Erntedrops unter `minecraft/loot_table/` und `wildways/loot_table/`. |
+| Schnüffler, Schachtelhalm, Kompost und Ernte | `minecraft/loot_table/gameplay/sniffer_digging.json` für die drei Fundgewichte. Erntedrops unter `minecraft/loot_table/` und `wildways/loot_table/`. |
 | Volcanite-Erz, Lagerblöcke und Verzierungen | `wildways/worldgen/placed_feature/ore_volcanite.json` und `wildways/worldgen/feature/ore_volcanite.json` für Dichte, Höhe und Basaltregel. `wildways/recipe/` für Verarbeitung und Lagerblöcke. `wildways/trim_material/volcanite.json` und `minecraft/tags/item/trim_materials.json` für das Trim-Material. |
 | Verzauberte Bücher, Runen, Katalysator und Reparatur | `wildways/tags/enchantment/`, `wildways/recipe/`, `minecraft/loot_table/` und `minecraft/trade_set/librarian/` für Kriterien, Fundorte und Handel. `minecraft/enchantment/mending.json` bestimmt den Effekt von Mending beim Einsammeln von XP. Die Materialreparatur am Amboss ist eine eigene WildWays-Mechanik. |
 | Amethyst-Handel | `minecraft/villager_trade/` und `minecraft/trade_set/` für neue Handelsdefinitionen. Die WildWays-Konvertierung betroffener Diamantangebote und der Preisfaktor greifen zusätzlich im Code. |

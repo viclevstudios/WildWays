@@ -34,7 +34,7 @@ public final class WildwaysConfig {
 	public static final Setting<Boolean> ENABLE_QUARANTINE = booleanSetting("features", "quarantineGrounds", true);
 	public static final Setting<Boolean> ENABLE_LIGHT_SENSOR = booleanSetting("features", "lightSensor", true);
 	public static final Setting<Boolean> ENABLE_BAIT = booleanSetting("features", "fishingBait", true);
-	public static final Setting<Boolean> ENABLE_CYCAD = booleanSetting("features", "cycad", true);
+	public static final Setting<Boolean> ENABLE_HORSETAIL = booleanSetting("features", "horsetail", true);
 	public static final Setting<Boolean> ENABLE_COMPOST = booleanSetting("features", "compost", true);
 	public static final Setting<Boolean> ENABLE_GOLD_RIPENING = booleanSetting("features", "goldRipening", true);
 	public static final Setting<Boolean> ENABLE_ENCHANTING = booleanSetting("features", "runeEnchanting", true);
@@ -244,7 +244,10 @@ public final class WildwaysConfig {
 		if (Files.notExists(path)) return defaults();
 		try (var reader = Files.newBufferedReader(path)) {
 			JsonElement root = JsonParser.parseReader(reader);
-			if (root.isJsonObject()) return root.getAsJsonObject();
+			if (root instanceof JsonObject config) {
+				HorsetailSaveMigration.renameConfigKey(config);
+				return config;
+			}
 			throw new IOException("Expected a JSON object in " + path);
 		} catch (JsonParseException exception) {
 			throw new IOException("Invalid JSON in " + path, exception);

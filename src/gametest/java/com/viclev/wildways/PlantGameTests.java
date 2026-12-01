@@ -1,5 +1,6 @@
 package com.viclev.wildways;
 
+import com.google.gson.JsonParser;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
@@ -9,6 +10,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityTypes;
@@ -29,6 +32,7 @@ import net.minecraft.world.level.block.FarmlandBlock;
 import net.minecraft.world.level.block.PitcherCropBlock;
 import net.minecraft.world.level.block.StemBlock;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.LegacyRandomSource;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -36,6 +40,81 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class PlantGameTests {
+	@GameTest
+	public void horsetailGrowsThroughFourAgesAndKeepMatureHarvests(GameTestHelper helper) {
+		BlockPos pos = new BlockPos(1, 2, 1);
+		var level = helper.getLevel();
+		var worldPos = helper.absolutePos(pos);
+		var horsetail = (HorsetailCropBlock) PlantBlocks.HORSETAIL_CROP;
+		helper.setBlock(pos.below(), PlantBlocks.COMPOST_FARMLAND);
+		helper.setBlock(pos, horsetail.defaultBlockState());
+		helper.assertValueEqual(horsetail.getStateDefinition().getPossibleStates().size(), 4, "Horsetail has four ages");
+		var boneMeal = new ItemStack(Items.BONE_MEAL, 64);
+		for (int age = 0; age < 3; age++) {
+			helper.assertValueEqual(horsetail.getAge(helper.getBlockState(pos)), age, "Horsetail must visit each age");
+			var drops = Block.getDrops(helper.getBlockState(pos), level, worldPos, null);
+			helper.assertValueEqual(count(drops, PlantBlocks.HORSETAIL), 1, "Immature horsetail returns one item");
+			while (horsetail.getAge(helper.getBlockState(pos)) == age && !boneMeal.isEmpty()) {
+				helper.assertTrue(BoneMealItem.growCrop(boneMeal, level, worldPos), "Immature horsetail accepts bone meal");
+			}
+		}
+		helper.assertTrue(horsetail.isMaxAge(helper.getBlockState(pos)), "Horsetail is ripe at age three");
+		for (int roll = 0; roll < 16; roll++) {
+			int yield = count(Block.getDrops(helper.getBlockState(pos), level, worldPos, null), PlantBlocks.HORSETAIL);
+			helper.assertTrue(yield >= 2 && yield <= 4, "Mature compost harvest must contain two to four horsetails");
+		}
+		helper.succeed();
+	}
+
+	@GameTest
+	public void savedPlantStatesAndStacksLoadAsHorsetail(GameTestHelper helper) {
+		int[] expectedAges = {0, 1, 2, 3, 2, 2, 2, 3};
+		for (int age = 0; age < expectedAges.length; age++) {
+			var tag = new CompoundTag();
+			tag.putString("id", HorsetailSaveMigration.LEGACY_ID.toString());
+			var properties = new CompoundTag();
+			properties.putString("age", Integer.toString(age));
+			tag.put("properties", properties);
+			var state = BlockState.CODEC.parse(NbtOps.INSTANCE, tag).getOrThrow();
+			helper.assertTrue(state.is(PlantBlocks.HORSETAIL_CROP), "Legacy plant must load as horsetail");
+			helper.assertValueEqual(state.getValue(HorsetailCropBlock.AGE), expectedAges[age], "Saved plant age must decode");
+			var encoded = (CompoundTag) BlockState.FULL_CODEC.encodeStart(NbtOps.INSTANCE, state).getOrThrow();
+			helper.assertValueEqual(encoded.getStringOr("id", ""), "wildways:horsetail", "Use the new block identifier");
+			helper.assertValueEqual(encoded.getCompoundOrEmpty("properties").getStringOr("age", "0"),
+				Integer.toString(expectedAges[age]), "Horsetail must save with the new age");
+		}
+		var legacyStack = new CompoundTag();
+		legacyStack.putString("id", HorsetailSaveMigration.LEGACY_ID.toString());
+		legacyStack.putInt("count", 7);
+		var ops = helper.getLevel().registryAccess().createSerializationContext(NbtOps.INSTANCE);
+		var stack = ItemStack.CODEC.parse(ops, legacyStack).getOrThrow();
+		helper.assertTrue(stack.is(PlantBlocks.HORSETAIL) && stack.getCount() == 7, "Old stacks must keep their count");
+		var encodedStack = (CompoundTag) ItemStack.CODEC.encodeStart(ops, stack).getOrThrow();
+		helper.assertValueEqual(encodedStack.getStringOr("id", ""), "wildways:horsetail", "Use the new item identifier");
+		helper.succeed();
+	}
+
+	@GameTest
+	public void savedPlantQuestCriteriaAndSettingsMigrate(GameTestHelper helper) {
+		var legacyName = HorsetailSaveMigration.LEGACY_NAME;
+		var data = JsonParser.parseString("""
+			{
+			  "wildways:quests/find_%s": {"criteria": {"complete": "saved"}},
+			  "wildways:quests/compost_%s": {"criteria": {"use_%s": "saved"}},
+			  "wildways:quests/compost_horsetail": {"criteria": {"obtain_compost": "current"}}
+			}
+			""".formatted(legacyName, legacyName, legacyName)).getAsJsonObject();
+		HorsetailSaveMigration.renameAdvancements(data);
+		helper.assertTrue(data.getAsJsonObject("wildways:quests/find_horsetail").getAsJsonObject("criteria").has("complete"),
+			"Keep discovery progress");
+		var compost = data.getAsJsonObject("wildways:quests/compost_horsetail").getAsJsonObject("criteria");
+		helper.assertTrue(compost.has("use_horsetail") && compost.has("obtain_compost"), "Keep old and new compost progress");
+		var config = JsonParser.parseString("{\"features\":{\"" + legacyName + "\":false}}").getAsJsonObject();
+		HorsetailSaveMigration.renameConfigKey(config);
+		helper.assertFalse(config.getAsJsonObject("features").get("horsetail").getAsBoolean(), "Keep the old feature setting");
+		helper.succeed();
+	}
+
 	@GameTest
 	public void foodGuideCreditsPlantingTillingAndSnifferPickups(GameTestHelper helper) {
 		var player = helper.makeMockServerPlayerInLevel();
@@ -53,16 +132,16 @@ public class PlantGameTests {
 			helper.assertTrue(progress.get(Wildways.id("quests/" + id)).done(), "Expected quest credit for " + id);
 		}
 
-		var cycadQuest = Wildways.id("quests/find_cycad");
+		var horsetailQuest = Wildways.id("quests/find_horsetail");
 		var pos = helper.absolutePos(new BlockPos(2, 2, 1));
-		var looseSeed = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(PlantBlocks.CYCAD));
+		var looseSeed = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(PlantBlocks.HORSETAIL));
 		looseSeed.playerTouch(player);
-		helper.assertFalse(QuestBookItem.readProgress(player).get(cycadQuest).done(), "A cycad without a Sniffer source must not count");
+		helper.assertFalse(QuestBookItem.readProgress(player).get(horsetailQuest).done(), "Horsetail without a Sniffer source must not count");
 		var sniffer = helper.spawn(EntityTypes.SNIFFER, new BlockPos(2, 2, 1));
-		var dugSeed = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(PlantBlocks.CYCAD));
+		var dugSeed = new ItemEntity(level, pos.getX(), pos.getY(), pos.getZ(), new ItemStack(PlantBlocks.HORSETAIL));
 		dugSeed.setThrower(sniffer);
 		dugSeed.playerTouch(player);
-		helper.assertTrue(QuestBookItem.readProgress(player).get(cycadQuest).done(), "Picking up a cycad from a Sniffer must count");
+		helper.assertTrue(QuestBookItem.readProgress(player).get(horsetailQuest).done(), "Picking up horsetail from a Sniffer must count");
 		helper.succeed();
 	}
 
@@ -150,8 +229,8 @@ public class PlantGameTests {
 		var ordinary = helper.getBlockState(pos);
 		helper.assertTrue(ordinary.getValue(ComposterBlock.LEVEL) == 1, "The first vanilla input should fill one layer");
 		ItemStack flower = new ItemStack(Items.TORCHFLOWER);
-		var seeds = List.of(Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD);
-		for (Item item : List.of(Items.TORCHFLOWER, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD)) {
+		var seeds = List.of(Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, PlantBlocks.HORSETAIL);
+		for (Item item : List.of(Items.TORCHFLOWER, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD, PlantBlocks.HORSETAIL)) {
 			ItemStack input = new ItemStack(item);
 			ComposterBlock.insertItem(player, ordinary, level, input, worldPos);
 			helper.assertTrue(input.getCount() == 1 && helper.getBlockState(pos) == ordinary,
@@ -160,8 +239,11 @@ public class PlantGameTests {
 
 		for (Item seed : seeds) {
 			helper.setBlock(pos, composter);
-			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(seed));
-			helper.useBlock(pos, player);
+			// Horsetail has a 50% chance to add a layer, including to an empty bin.
+			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(seed, 64));
+			while (helper.getBlockState(pos).getValue(ComposterBlock.LEVEL) == 0 && !player.getMainHandItem().isEmpty()) {
+				helper.useBlock(pos, player);
+			}
 			var started = helper.getBlockState(pos);
 			helper.assertTrue(started.getValue(ComposterBlock.LEVEL) == 1 && PlantComposting.isSnifferBatch(started),
 				seed + " should start a compost batch");

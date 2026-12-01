@@ -1,0 +1,9 @@
+{
+  "wildways.config.label.horsetail": "Schachtelhalm",
+  "item.wildways.horsetail": "Schachtelhalm",
+  "block.wildways.horsetail": "Schachtelhalm",
+  "wildways.guide.quest.find_horsetail": "Ein Schnüfflerfund",
+  "wildways.guide.quest.find_horsetail.description": "Sammle Schachtelhalm ein, den ein Schnüffler ausgegraben hat.",
+  "wildways.guide.quest.compost_horsetail": "Echter Kompost",
+  "wildways.guide.quest.compost_horsetail.description": "Fülle einen Komposter mit Schachtelhalm, Fackellilien, Kannenpflanzen oder ihren Samen und sammle den Kompost ein."
+}

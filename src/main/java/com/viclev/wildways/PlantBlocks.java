@@ -8,7 +8,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -20,9 +19,9 @@ public final class PlantBlocks {
 	public static final Block COMPOST_FARMLAND = registerBlock("compost_farmland", properties -> new FarmlandBlock(COMPOST, properties),
 		BlockBehaviour.Properties.ofFullCopy(Blocks.FARMLAND));
 	public static final Item COMPOST_ITEM = registerItem("compost", COMPOST);
-	public static final Block CYCAD_CROP = registerBlock("cycad", CycadCropBlock::new,
-		BlockBehaviour.Properties.ofFullCopy(Blocks.WHEAT));
-	public static final Item CYCAD = registerItem("cycad", CYCAD_CROP);
+	public static final Block HORSETAIL_CROP = registerBlock("horsetail", HorsetailCropBlock::new,
+		BlockBehaviour.Properties.ofFullCopy(Blocks.BEETROOTS));
+	public static final Item HORSETAIL = registerItem("horsetail", HORSETAIL_CROP);
 
 	private PlantBlocks() {
 	}
@@ -30,7 +29,7 @@ public final class PlantBlocks {
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
 			output.accept(COMPOST_ITEM);
-			output.accept(CYCAD);
+			output.accept(HORSETAIL);
 		});
 	}
 
@@ -44,19 +43,8 @@ public final class PlantBlocks {
 		ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Wildways.id(path));
 		Item.Properties properties = new Item.Properties().setId(key);
 		if (block instanceof CropBlock) {
-			properties.compostable(ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, Wildways.id("cycad_composting")));
+			properties.compostable(ResourceKey.create(Registries.CONTEXT_INT_PROVIDER, Wildways.id("horsetail_composting")));
 		}
 		return Registry.register(BuiltInRegistries.ITEM, key, new BlockItem(block, properties));
-	}
-
-	private static final class CycadCropBlock extends CropBlock {
-		private CycadCropBlock(BlockBehaviour.Properties properties) {
-			super(properties);
-		}
-
-		@Override
-		protected ItemLike getBaseSeedId() {
-			return CYCAD;
-		}
 	}
 }

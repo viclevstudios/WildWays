@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/crop",
   "textures": {
-    "crop": "wildways:block/cycad_1"
+    "crop": "wildways:block/horsetail_stage1"
   }
 }

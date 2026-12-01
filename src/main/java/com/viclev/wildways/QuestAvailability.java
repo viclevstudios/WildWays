@@ -54,7 +54,7 @@ final class QuestAvailability {
 			case "find_sculk_wither_skull" -> WITHER_SKULLS.enabled() && WildwaysConfig.ANCIENT_CITY_SKULLS.get();
 			case "find_gold_wither_skull" -> WITHER_SKULLS.enabled() && WildwaysConfig.BASTION_SKULLS.get();
 			case "till_fast_farmland", "till_netherite_farmland" -> WildwaysConfig.HOE_GROWTH_BONUSES.get();
-			case "compost_cycad" -> CYCAD.enabled() && COMPOST.enabled() && WildwaysConfig.SNIFFER_COMPOST.get();
+			case "compost_horsetail" -> HORSETAIL.enabled() && COMPOST.enabled() && WildwaysConfig.SNIFFER_COMPOST.get();
 			case "till_compost" -> COMPOST.enabled() && WildwaysConfig.SNIFFER_COMPOST.get();
 			case "pitcher_irrigation" -> WildwaysConfig.PITCHER_IRRIGATION.get();
 			case "torchflower_light" -> WildwaysConfig.TORCHFLOWER_LIGHT.get() > 0;

@@ -102,7 +102,7 @@ public final class FeatureData {
 		if (path.startsWith("trade_set/armorer/") || (path.startsWith("villager_trade/") && path.contains("_diamond_"))) {
 			return AMETHYST.enabled();
 		}
-		if (path.equals("loot_table/gameplay/sniffer_digging.json")) return CYCAD.enabled();
+		if (path.equals("loot_table/gameplay/sniffer_digging.json")) return HORSETAIL.enabled();
 		if (path.equals("loot_table/entities/endermite.json")) return SHELLS.enabled();
 		if (path.equals("loot_table/chests/jungle_temple_dispenser.json")) return ARROWS.enabled();
 		if (path.startsWith("loot_table/blocks/") || path.startsWith("loot_table/harvest/")) {
