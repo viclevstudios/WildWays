@@ -52,7 +52,7 @@ This page describes gameplay features currently present in WildWays. Planned wor
 ## Enchanting prototype
 
 - Enchanted books come from exploration, mobs, trading, fishing, archaeology and crafting. See [Book sources](BOOK_SOURCES.md). General random books remain in temples, Strongholds and Trial Chambers. Specific books come from themed locations and actions, including spawner-dependent dungeon chests and Ocean Monument supply chests.
-- Quarantine Grounds' Endermite Nest contains one common enchanted book and a guaranteed Lost Eye.
+- Quarantine Grounds' secret Endermite Nest has a 50% chance of containing one common enchanted book.
 
 - Enchanting Tables use a reusable enchanted recipe book, one lapis and a rune that selects the enchantment level. A higher rune can substitute for the matching one without raising the level, bookshelf requirement or XP price above the enchantment's maximum. Mending, Silk Touch, Channeling and Multishot require at least a Golden Rune and cost three levels.
 - One universal catalyst halves XP costs, rounded up, for every rune tier and lasts four uses. Books have no displayed levels and cannot be used in an anvil.
@@ -79,7 +79,7 @@ This page describes gameplay features currently present in WildWays. Planned wor
 
 ## Endermites and building
 
-- Endermites no longer use vanilla's fixed despawn timer. Quarantine Grounds generate on a 46-chunk grid in new terrain, and their template-spawned Endermites persist. The optional secret nest contains a Lost Eye, five to eight supply rolls, and a 50% chance of one common enchanted book.
+- Endermites no longer use vanilla's fixed despawn timer. Quarantine Grounds generate on a 46-chunk grid in new terrain, and their template-spawned Endermites persist. The optional secret nest contains five to eight supply rolls and has a 50% chance of containing one common enchanted book.
 - Endermites drop Endermite Shells, which support the Unease brewing path and Endermite-themed recipes.
 - Four Endermite Bricks are crafted from four Stone Bricks and one Endermite Shell. They are available as full blocks, slabs, stairs, and walls, with stonecutter recipes for each shape.
 - The Endermite Nest is crafted from eight Endermite Shells surrounding a chest. It is a waterloggable, portable twelve-slot container with a static side texture and a distinct open top. Its [three editable textures](ENDERMITE_NEST_TEXTURES.md) are each 12 x 12 pixels. Picking up an Endermite Shell unlocks the recipe. A comparator reads the nest's fullness. A stack of Eyes of Ender transforms at once after about ten minutes on average. All WildWays portal eyes and their intermediate forms stack to 64.
@@ -92,7 +92,7 @@ This page describes gameplay features currently present in WildWays. Planned wor
 - Eyes are found through snowy villages, igloos, Trail Ruins archaeology, Piglin Brutes, Creakings, crafting, enchanting, Evokers, active Conduits, and Endermite Nests. Each of the two Jungle Pyramid chests independently has a 50% chance to contain one Eye of the Tiger. Each trap dispenser independently loads one arrow type: Arrows of Poison, Turtle Arrows, or Explosive Arrows, with equal odds.
 - The Eye of Ice is guaranteed in igloo chests and has a 10% chance in snowy-village house chests. Piglin Brutes have a one-in-three chance to drop the Eye of the Brute, and each Creaking has a 5% chance to drop one Eye of the Creaking when successfully hit, limited to one eye per Creaking.
 - The Eye of Storm is crafted with an Eye of Ender in the centre, Breeze Rods in the corners, and Wind Charges on the remaining sides. The Eye of Darkness uses an Eye of Ender with four Echo Shards; the Eye of Enchanting uses an Eye of Ender with four Amethyst Shards in the corners and four Lapis Lazuli on the sides, then must be enchanted before it can activate an End Portal Frame.
-- The Lost Eye is found through common Trail Ruins suspicious-gravel archaeology with a 2/47 chance or in the secret bunker chest at Quarantine Grounds. An Eye of Ender in range of an active Conduit transforms into an Eye of Water when it is in water or rain. Dropping an Eye of Ender near an available Evoker transforms it into an Eye of the Illagers after a short casting warm-up.
+- The Lost Eye is found through common Trail Ruins suspicious-gravel archaeology with a 2/47 chance. An Eye of Ender in range of an active Conduit transforms into an Eye of Water when it is in water or rain. Dropping an Eye of Ender near an available Evoker transforms it into an Eye of the Illagers after a short casting warm-up.
 - The Eye of Brewing chain is performed in a Brewing Stand: Eye of Ender with Nether Wart, Awkward Eye with Phantom Membrane, then Thick Eye with a Ghast Tear.
 - Drop an Eye of Ender into the first four water source blocks above Potent Sulfur to obtain an Eye of Sulfur. Craft an Eye of Volcanite with an Eye of Ender in the centre and four Volcanite Ingots directly above, below, left, and right. Drop it into fire to create the portal-ready Attuned Eye of Volcanite.
 - WildWays crafting recipes unlock on finding one matching main material. Enchanted-book conversions unlock with their specific source book or a themed secondary material. See [Recipe book](RECIPE_BOOK.md) for the complete unlock rules and checks.

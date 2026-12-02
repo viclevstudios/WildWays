@@ -35,12 +35,11 @@ import org.jspecify.annotations.Nullable;
 /** Exercises the loaded loot tables, including existing Bastion rewards. */
 public class BookLootGameTests {
 	@GameTest
-	public void collectorEyesCanBeFoundInTempleAndBunker(GameTestHelper helper) {
+	public void eyeOfTheTigerCanBeFoundInJungleTempleChests(GameTestHelper helper) {
 		LootParams params = new LootParams.Builder(helper.getLevel())
 			.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)))
 			.create(LootContextParamSets.CHEST);
 		var temple = table(helper, "minecraft:chests/jungle_temple");
-		var bunker = table(helper, "wildways:chests/quarantine_grounds/secret");
 		RandomSource random = RandomSource.create(42);
 		int chestsWithEye = 0;
 		for (int sample = 0; sample < 256; sample++) {
@@ -51,8 +50,6 @@ public class BookLootGameTests {
 		}
 		helper.assertTrue(chestsWithEye >= 102 && chestsWithEye <= 154,
 			"The Eye of the Tiger should appear in about half of Jungle Pyramid chests, got " + chestsWithEye);
-		helper.assertTrue(bunker.getRandomItems(params, RandomSource.create(1)).stream()
-			.anyMatch(stack -> stack.is(ModItems.LOST_EYE)), "The secret bunker should contain the Lost Eye");
 		helper.succeed();
 	}
 
@@ -105,9 +102,9 @@ public class BookLootGameTests {
 				.mapToInt(ItemStack::getCount).sum();
 			helper.assertTrue(count <= 1, "A Quarantine Grounds nest must contain at most one book");
 			sawNestWithoutBook |= count == 0;
-			int eyes = drops.stream().filter(stack -> stack.is(ModItems.LOST_EYE)).mapToInt(ItemStack::getCount).sum();
-			helper.assertTrue(eyes == 1, "A Quarantine Grounds nest must contain exactly one Lost Eye");
-			long normalRolls = drops.size() - count - eyes;
+			helper.assertTrue(drops.stream().noneMatch(stack -> stack.is(ModItems.LOST_EYE)),
+				"A Quarantine Grounds nest must not include the Lost Eye in its loot");
+			int normalRolls = drops.size() - count;
 			helper.assertTrue(normalRolls >= 5 && normalRolls <= 8,
 				"A Quarantine Grounds nest must roll five to eight normal loot stacks");
 			for (ItemStack stack : drops) {

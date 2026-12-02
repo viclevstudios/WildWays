@@ -140,8 +140,7 @@ public final class WildwaysChestLootProvider extends SimpleFabricLootTableSubPro
 				entry(Items.IRON_BLOCK, 2),
 				entry(Items.GOLD_INGOT, 4, 1, 2),
 				entry(Items.DIAMOND, 3),
-				entry(Items.EXPERIENCE_BOTTLE, 5, 1, 2)))
-			.withPool(LootPool.lootPool().add(entry(ModItems.LOST_EYE, 1))));
+				entry(Items.EXPERIENCE_BOTTLE, 5, 1, 2))));
 	}
 
 	private static ResourceKey<LootTable> table(String path) {
