@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
@@ -28,8 +29,8 @@ public final class PlantBlocks {
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS).register(output -> {
-			output.accept(COMPOST_ITEM);
-			output.accept(HORSETAIL);
+			output.insertAfter(Items.FARMLAND, COMPOST_ITEM);
+			output.insertAfter(Items.TORCHFLOWER_SEEDS, HORSETAIL);
 		});
 	}
 

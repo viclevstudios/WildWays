@@ -17,7 +17,8 @@ Most crafting and cooking recipes use hidden advancements under `data/wildways/a
 | Eye of Storm | Breeze Rod **or** Wind Charge |
 | Eye of Volcanite | Refined Volcanite |
 | Endermite Bricks | Endermite Shell |
-| Endermite Nest, brick slabs, stairs and walls | Endermite Bricks; also discovers the three stonecutter shape recipes |
+| Endermite Nest | Endermite Shell |
+| Endermite brick slabs, stairs and walls | Endermite Bricks. This also discovers the three stonecutter shape recipes. |
 | Block of Raw Volcanite / unpacking it | Raw Volcanite / Block of Raw Volcanite respectively |
 | Block of Volcanite / unpacking it | Refined Volcanite / Block of Volcanite respectively |
 | Light Sensor | Daylight Detector |

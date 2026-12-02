@@ -15,6 +15,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.StandingAndWallBlockItem;
@@ -65,8 +66,7 @@ public final class WitherSkulls {
 			skullEntityType.addValidBlock(variant.wallSkull());
 		}
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS).register(output -> {
-			output.accept(SCULK.item());
-			output.accept(GOLD.item());
+			output.insertAfter(Items.WITHER_SKELETON_SKULL, SCULK.item(), GOLD.item());
 		});
 	}
 

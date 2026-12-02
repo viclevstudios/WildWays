@@ -14,6 +14,20 @@ import net.minecraft.world.phys.AABB;
 
 public class EndermiteBoxGameTests {
 	@GameTest
+	public void portalEyesCanHoldAFullStack(GameTestHelper helper) {
+		for (ItemStack stack : ModItems.PORTAL_EYES.stream().map(ItemStack::new).toList()) {
+			helper.assertValueEqual(stack.getMaxStackSize(), 64, stack.getItem() + " stack limit");
+		}
+		for (var eye : List.of(ModItems.AWKWARD_EYE, ModItems.THICK_EYE, ModItems.EYE_OF_VOLCANITE)) {
+			helper.assertValueEqual(new ItemStack(eye).getMaxStackSize(), 64, eye + " stack limit");
+		}
+		ItemStack converted = new ItemStack(Items.ENDER_EYE, 64).transmuteCopy(ModItems.EYE_OF_ENDERMITES);
+		helper.assertTrue(converted.getCount() == 64 && converted.getMaxStackSize() == 64,
+			"The nest must be able to convert all 64 Ender Eyes in a slot");
+		helper.succeed();
+	}
+
+	@GameTest
 	public void creativeBreakDropsEmptyAndFilledNest(GameTestHelper helper) {
 		Player player = helper.makeMockPlayer(GameType.CREATIVE);
 		player.getAbilities().instabuild = true;

@@ -10,9 +10,9 @@ This page describes gameplay features currently present in WildWays. Planned wor
 - Diamond equipment made with the vanilla patterns has standard durability and agility. Equipment made from Quartz keeps 25% more durability through Diamond or Volcanite and Netherite. Equipment made from Amethyst keeps its mobility and speed bonuses.
 - The Gold-to-Diamond route reaches vanilla Diamond and Netherite protection and tool strength. Each reduction for missing Gold heritage or upgrading Volcanite to Netherite costs 0.5 armor toughness per piece, 0.5 mining speed on effective blocks, and 10% base attack damage for tools other than swords, axes and hoes.
 - Stone, Copper and Iron axes deal 7, 7.5 and 8 damage. Without Gold heritage, Diamond swords and axes deal 6.5 and 8.5, Volcanite deals 6 and 8, and Netherite upgraded from Volcanite deals 6.5 and 8.5. With Gold heritage, Volcanite swords and axes deal 6.5 and 8.5.
-- Quartz, Amethyst and Gold tools have iron-tier harvest requirements. Copper pickaxes, axes, shovels and hoes get vanilla Gold mining speed (12) on the blocks each tool is effective against. Copper swords use the vanilla sword rules, including their cobweb and bamboo speeds.
+- Quartz, Amethyst and Gold tools have iron-tier harvest requirements. Copper pickaxes, axes, shovels, hoes and swords have 50 durability. Copper pickaxes, axes, shovels and hoes get vanilla Gold mining speed (12) on their effective blocks. Copper swords use the vanilla sword rules, including their cobweb and bamboo speeds.
 - Hoes deal 1 base attack damage across all materials and heritage paths.
-- Full Gold sets give 18 armor points. Full Volcanite sets give 19 armor points, including 3 from the boots. Volcanite sets have 4 toughness with Gold heritage and 2 without it. Diamond sets have 8 or 6 toughness respectively. The Netherite sets reach 12 or 10 toughness via Diamond and 10 or 8 via Volcanite. Volcanite armor and held tools keep their added reach when upgraded to Netherite.
+- Full Gold sets give 18 armor points. Full Iron sets give 15. Both have zero toughness. Gold heritage on worn armor counts as Gold armor for ordinary Piglin neutrality. Vanilla chest loot keeps each rolled Gold armor piece or tool at a 50% rate. Natural Gold armor rolls on mobs are halved. Piglins, Piglin Brutes and Zombified Piglins receive the Copper equivalent of a rolled Gold weapon half the time. Full Volcanite sets give 19 armor points, including 3 from the boots. Volcanite sets have 4 toughness with Gold heritage and 2 without it. Diamond sets have 8 or 6 toughness respectively. The Netherite sets reach 12 or 10 toughness via Diamond and 10 or 8 via Volcanite. Volcanite armor adds 0.20 blocks of interaction reach per piece and held Volcanite tools add 0.25. Both bonuses carry over to Netherite. Each Amethyst armor piece adds 0.003 to movement speed, including on upgraded pieces with Amethyst heritage.
 - Amethyst tools and tools with Amethyst heritage have a base mining speed of 1.5 on ineffective blocks. Efficiency applies to effective blocks as usual.
 - All five refinement templates use their supplied custom item sprites. Quartz, Amethyst and Volcanite armor inventory icons overlay the vanilla trim sprites for all eleven vanilla trim materials. Untrimmed armor keeps its normal icon; as in vanilla, the icon indicates trim material color while the worn armor displays the actual trim pattern.
 
@@ -72,17 +72,17 @@ This page describes gameplay features currently present in WildWays. Planned wor
 ## Fletching Table and arrows
 
 - The Fletching Table has a dedicated crafting screen with a feather placeholder and a result slot. Feather, stick, and flint craft five arrows; one arrow and four glowstone dust craft two spectral arrows.
-- Arrow conversion recipes create 1–8 tipped arrows from regular or splash potions, or 1–64 from lingering potions. Turtle scutes convert up to 16 arrows, phantom membranes up to 8, and TNT up to 4.
+- Arrow conversion recipes create 1–8 tipped arrows from regular or splash potions, or 1–64 from lingering potions. Turtle scutes convert up to 8 arrows, phantom membranes up to 8, and TNT up to 4.
 - Turtle Arrows have 50% increased base damage.
 - Range Arrows fly 50% faster while retaining normal arrow damage.
 - Explosive Arrows create a small block-breaking explosion with reduced entity damage and respect normal mob-griefing behaviour.
 
 ## Endermites and building
 
-- Endermites no longer use vanilla's fixed despawn timer.
+- Endermites no longer use vanilla's fixed despawn timer. Quarantine Grounds generate on a 46-chunk grid in new terrain, and their template-spawned Endermites persist. The optional secret nest contains a Lost Eye, five to eight supply rolls, and a 50% chance of one common enchanted book.
 - Endermites drop Endermite Shells, which support the Unease brewing path and Endermite-themed recipes.
 - Four Endermite Bricks are crafted from four Stone Bricks and one Endermite Shell. They are available as full blocks, slabs, stairs, and walls, with stonecutter recipes for each shape.
-- The Endermite Nest is crafted from eight Endermite Shells surrounding a chest. It is a waterloggable, portable twelve-slot container with a static side texture and a distinct open top. Its [three editable textures](ENDERMITE_NEST_TEXTURES.md) are each 12 x 12 pixels. Opening it has a 5% chance to spawn an Endermite nearby, its inventory fullness supplies a comparator signal, and a vanilla Eye of Ender left inside transforms at a random time averaging about ten minutes.
+- The Endermite Nest is crafted from eight Endermite Shells surrounding a chest. It is a waterloggable, portable twelve-slot container with a static side texture and a distinct open top. Its [three editable textures](ENDERMITE_NEST_TEXTURES.md) are each 12 x 12 pixels. Picking up an Endermite Shell unlocks the recipe. A comparator reads the nest's fullness. A stack of Eyes of Ender transforms at once after about ten minutes on average. All WildWays portal eyes and their intermediate forms stack to 64.
 
 ## End progression
 

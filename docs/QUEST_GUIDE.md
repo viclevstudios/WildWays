@@ -27,6 +27,8 @@ In your resource pack, add entries to `assets/wildways/lang/en_us.json` to custo
 }
 ```
 
+Click a completed quest's chat message to jump to its detail view, even after putting away the Quest Book. The Volcanite Eye, Eye of Brewing and Eye of Enchanting chains show their intermediate steps.
+
 Group descriptions appear when you hover over a group in the overview. Quest descriptions appear in the quest detail view.
 
 ## Icons

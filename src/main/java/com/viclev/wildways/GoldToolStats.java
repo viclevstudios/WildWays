@@ -6,10 +6,12 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.Tool;
@@ -19,6 +21,13 @@ import net.minecraft.world.level.block.Block;
 /** Rebalances the actual vanilla gold tools, including existing loot and traded items. */
 public final class GoldToolStats {
 	private GoldToolStats() {
+	}
+
+	public static ItemStack reduceSpawnedGoldWeapon(ItemStack stack, RandomSource random) {
+		if (stack.is(Items.GOLDEN_SWORD) && random.nextBoolean()) return new ItemStack(Items.COPPER_SWORD);
+		if (stack.is(Items.GOLDEN_SPEAR) && random.nextBoolean()) return new ItemStack(Items.COPPER_SPEAR);
+		if (stack.is(Items.GOLDEN_AXE) && random.nextBoolean()) return new ItemStack(Items.COPPER_AXE);
+		return stack;
 	}
 
 	public static void initialize() {

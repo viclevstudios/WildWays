@@ -166,7 +166,7 @@ def main(jar_path):
             "chests/woodland_mansion": choice_book(
                 ["minecraft:quick_charge", "minecraft:multishot", "minecraft:piercing"], 5, 100
             ),
-            "chests/simple_dungeon": chance_book("minecraft:protection", 1, 5),
+            "chests/simple_dungeon": chance_book("minecraft:protection", 1, 4),
             "gameplay/fishing/treasure": chance_book(FISHING, 1, 6),
         }
         for path, pool in themed.items():
@@ -236,8 +236,8 @@ def main(jar_path):
             "desert_well": [(book("minecraft:protection"), Fraction(1, 10))],
             "trail_ruins_common": [
                 ({"type": "minecraft:item", "name": "wildways:lost_eye"}, Fraction(2, 47)),
-                (book("minecraft:unbreaking"), Fraction(1, 10)),
-                (book("minecraft:efficiency"), Fraction(1, 10)),
+                (book("minecraft:unbreaking"), Fraction(1, 20)),
+                (book("minecraft:efficiency"), Fraction(1, 20)),
             ],
             "ocean_ruin_cold": [(book(TRIDENT), Fraction(3, 20))],
             "ocean_ruin_warm": [(book(TRIDENT), Fraction(3, 20))],
@@ -283,7 +283,7 @@ def main(jar_path):
             ("skeleton", "minecraft:power"),
         ):
             variant = json.loads(json.dumps(dungeon))
-            add(variant, chance_book(enchantment, 1, 5))
+            add(variant, chance_book(enchantment, 1, 4))
             output = ROOT / f"src/main/resources/data/wildways/loot_table/chests/dungeon_{mob}.json"
             output.parent.mkdir(parents=True, exist_ok=True)
             output.write_text(json.dumps(variant, indent=2) + "\n", encoding="utf-8")

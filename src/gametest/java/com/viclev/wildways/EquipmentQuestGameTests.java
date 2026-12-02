@@ -47,7 +47,7 @@ public class EquipmentQuestGameTests {
 		ItemStack gold = refineDiamond(helper, Items.GOLDEN_CHESTPLATE);
 		helper.assertTrue(quartz.getMaxDamage() == Math.round(crafted.getMaxDamage() * 1.25F),
 			"Quartz refinement must add durability");
-		assertModifierBonus(helper, amethyst, crafted, EquipmentSlot.CHEST, Attributes.MOVEMENT_SPEED, 0.0025);
+		assertModifierBonus(helper, amethyst, crafted, EquipmentSlot.CHEST, Attributes.MOVEMENT_SPEED, 0.003);
 		assertModifierBonus(helper, gold, crafted, EquipmentSlot.CHEST, Attributes.ARMOR_TOUGHNESS, 0.5);
 
 		SmithingRecipeInput netheriteInput = new SmithingRecipeInput(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),

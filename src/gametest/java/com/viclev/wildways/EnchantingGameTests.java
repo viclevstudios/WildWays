@@ -404,7 +404,7 @@ public class EnchantingGameTests {
 	}
 
 	@GameTest
-	public void mendingRepairsNetheriteWithOneScrapForThreeLevels(GameTestHelper helper) {
+	public void mendingRepairsNetheriteWithOneScrapForSixLevels(GameTestHelper helper) {
 		Player player = this.player(helper, 10);
 		AnvilMenu menu = new AnvilMenu(1, player.getInventory());
 		ItemStack pickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
@@ -414,11 +414,11 @@ public class EnchantingGameTests {
 		helper.assertFalse(menu.getSlot(2).hasItem(), "Netherite Scrap must not bypass the Mending requirement");
 		pickaxe.enchant(this.enchantment(helper, Enchantments.MENDING), 1);
 		menu.createResult();
-		helper.assertTrue(menu.getCost() == 3 && menu.getSlot(2).getItem().getDamageValue() == 0,
-			"Mending alone must fully repair Netherite equipment with one Scrap for three levels");
+		helper.assertTrue(menu.getCost() == 6 && menu.getSlot(2).getItem().getDamageValue() == 0,
+			"Mending alone must fully repair Netherite tools with one Scrap for six levels");
 		menu.clicked(2, 0, ContainerInput.PICKUP, player);
-		helper.assertTrue(menu.getSlot(1).getItem().getCount() == 1 && player.experienceLevel == 7,
-			"Only one Scrap and three levels must be consumed");
+		helper.assertTrue(menu.getSlot(1).getItem().getCount() == 1 && player.experienceLevel == 4,
+			"Only one Scrap and six levels must be consumed");
 		helper.succeed();
 	}
 
@@ -435,9 +435,9 @@ public class EnchantingGameTests {
 		tool.enchant(this.enchantment(helper, Enchantments.EFFICIENCY), 5);
 		tool.set(DataComponents.REPAIR_COST, 200);
 		menu.createResult();
-		helper.assertTrue(menu.getCost() == 5 && menu.getSlot(2).getItem().getDamageValue() == 0, "Mending must fully repair at the highest-enchantment cost");
+		helper.assertTrue(menu.getCost() == 10 && menu.getSlot(2).getItem().getDamageValue() == 0, "Mending must fully repair at twice the highest-enchantment cost");
 		menu.clicked(2, 0, ContainerInput.PICKUP, player);
-		helper.assertTrue(menu.getSlot(1).getItem().getCount() == 3 && player.experienceLevel == 15, "Repair must consume one material and five levels");
+		helper.assertTrue(menu.getSlot(1).getItem().getCount() == 3 && player.experienceLevel == 10, "Repair must consume one material and ten levels");
 		helper.assertTrue(menu.getCarried().getOrDefault(DataComponents.REPAIR_COST, 0) == 200, "Material repair must not increase prior-work cost");
 		helper.assertTrue(this.enchantment(helper, Enchantments.MENDING).value().getEffects(EnchantmentEffectComponents.REPAIR_WITH_XP).isEmpty(), "Mending must have no XP-orb repair effect");
 		helper.succeed();
@@ -667,9 +667,9 @@ public class EnchantingGameTests {
 					this.craftingInput(Items.DIAMOND, side, invalidCenter), helper.getLevel()).isEmpty(), "Copper stairs and raw material must not substitute for refined Volcanite");
 			}
 		}
-		CraftingInput input = this.craftingInput(Items.LAPIS_BLOCK, Items.BLAZE_POWDER, Items.SCULK_CATALYST);
+		CraftingInput input = this.craftingInput(Items.LAPIS_LAZULI, Items.BLAZE_POWDER, Items.SCULK_CATALYST);
 		var recipe = helper.getLevel().recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, helper.getLevel());
-		helper.assertTrue(recipe.isPresent(), "The catalyst recipe from the supplied image must load");
+		helper.assertTrue(recipe.isPresent(), "The catalyst must craft with loose Lapis Lazuli");
 		ItemStack result = recipe.orElseThrow().value().assemble(input);
 		helper.assertTrue(result.is(EnchantingItems.CATALYST) && result.getCount() == 1 && result.getDamageValue() == 0
 			&& result.getMaxDamage() == 4, "Crafting must produce one undamaged universal catalyst with four uses");

@@ -83,7 +83,8 @@ public class FletchingTableMenu extends AbstractContainerMenu {
 			return new Recipe(output, 0, arrows, 1);
 		}
 		if (WildwaysFeature.ARROWS.enabled() && middle.is(Items.ARROW) && right.is(Items.TURTLE_SCUTE)) {
-			return new Recipe(new ItemStack(ModItems.TURTLE_ARROW, Math.min(middle.getCount(), 16)), 0, Math.min(middle.getCount(), 16), 1);
+			int count = Math.min(middle.getCount(), 8);
+			return new Recipe(new ItemStack(ModItems.TURTLE_ARROW, count), 0, count, 1);
 		}
 		if (WildwaysFeature.ARROWS.enabled() && middle.is(Items.ARROW) && right.is(Items.PHANTOM_MEMBRANE)) {
 			return new Recipe(new ItemStack(ModItems.RANGE_ARROW, Math.min(middle.getCount(), 8)), 0, Math.min(middle.getCount(), 8), 1);

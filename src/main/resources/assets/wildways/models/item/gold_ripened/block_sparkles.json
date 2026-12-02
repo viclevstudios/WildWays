@@ -1,6 +1,7 @@
 {
   "textures": {
-    "sparkles": "wildways:item/fishing/rich_fish_glint"
+    "sparkles": "wildways:item/fishing/rich_fish_glint",
+    "particle": "#sparkles"
   },
   "display": {
     "gui": {

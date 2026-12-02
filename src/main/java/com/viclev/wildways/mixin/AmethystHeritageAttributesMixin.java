@@ -67,7 +67,7 @@ public abstract class AmethystHeritageAttributesMixin {
 				-penalties * ProgressionMaterials.ARMOR_TOUGHNESS_PENALTY, AttributeModifier.Operation.ADD_VALUE));
 			if (ProgressionItems.hasVolcaniteHeritage(stack)) consumer.accept(Attributes.BLOCK_INTERACTION_RANGE,
 				new AttributeModifier(Wildways.id("volcanite_block_range_" + suffix),
-					ProgressionMaterials.VOLCANITE_RANGE_PER_PIECE, AttributeModifier.Operation.ADD_VALUE));
+					ProgressionMaterials.VOLCANITE_ARMOR_RANGE_PER_PIECE, AttributeModifier.Operation.ADD_VALUE));
 		}
 	}
 

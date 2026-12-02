@@ -49,7 +49,7 @@ public abstract class CopperToolStatsMixin {
 
 	@Inject(method = "getMaxDamage", at = @At("RETURN"), cancellable = true)
 	private void wildways$lowerDurability(CallbackInfoReturnable<Integer> cir) {
-		if (WildwaysConfig.COPPER_TOOLS.get() && isCopperTool()) cir.setReturnValue(100);
+		if (WildwaysConfig.COPPER_TOOLS.get() && isCopperTool()) cir.setReturnValue(50);
 		else if (WildwaysConfig.GOLD_ARMOR.get()) {
 			String id = itemPath();
 			int durability = switch (id) {

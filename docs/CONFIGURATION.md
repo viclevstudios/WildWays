@@ -49,7 +49,7 @@ Jeder Schalter hat den Standardwert `true`. Setze ihn auf `false`, um das Featur
 | `runeEnchanting` | Runen, Katalysator, neuer Tisch, WildWays-Buchquellen und Materialreparatur. Schaltet den Vanilla-Verzauberungstisch und Vanilla-Mending wieder frei. |
 | `specialArrows` | Spezialpfeile im Bogentisch, Tempelfallen und Spezialwirkung bereits vorhandener Pfeile |
 | `endermiteShells` | Endermiten-Schalen als Drop. Nest, Ziegel und Unease benötigen die Schalen. |
-| `endermiteNest` | Rezept, neue Platzierung, Endermiten-Spawns beim Öffnen und Augenumwandlung. Bestehende Nester bleiben zum Entnehmen ihres Inhalts zugänglich. |
+| `endermiteNest` | Rezept, neue Platzierung und Augenumwandlung. Bestehende Nester bleiben zum Entnehmen ihres Inhalts zugänglich. |
 | `endermiteBricks` | Rezepte und neue Platzierung der Ziegel und ihrer Varianten |
 | `endProgression` | WildWays-Portalaugen, ihre Herstellung und Umwandlung sowie die Portalregeln. Vanilla-Enderaugen öffnen das Portal wieder. |
 | `witherSkulls` | Generierung und gemischter Beschwörungsweg der Wither-Schädelvarianten |
@@ -72,7 +72,7 @@ Jeder Schalter hat den Standardwert `true`. Setze ihn auf `false`, um das Featur
 | --- | --- | --- | --- | --- |
 | `goldToolsAndSpear` | `true` | Boolean | Aktiviert die WildWays-Werte für Vanilla-Goldwerkzeuge und den Goldspeer. | Fabric-Itemkomponenten |
 | `goldArmor` | `true` | Boolean | Aktiviert die Änderungen an Rüstungsschutz und Haltbarkeit von Vanilla-Goldrüstung. | ItemStack-Mixin |
-| `copperTools` | `true` | Boolean | Aktiviert die schnellere Abbaugeschwindigkeit und angepasste Haltbarkeit der Vanilla-Kupferwerkzeuge. | ItemStack-Mixin |
+| `copperTools` | `true` | Boolean | Erhöht die Abbaugeschwindigkeit und setzt die Haltbarkeit der Vanilla-Kupferwerkzeuge auf 50. | ItemStack-Mixin |
 | `quartzToolDurability` | `700` | `1`–`10000` | Haltbarkeit direkt registrierter Quarzwerkzeuge und Quarzspeere. | Item-Registrierung |
 | `amethystToolDurability` | `250` | `1`–`10000` | Haltbarkeit direkt registrierter Amethystwerkzeuge und Amethystspeere. | Item-Registrierung |
 | `quartzHeritageMultiplier` | `1.25` | `1`–`3` | Haltbarkeitsfaktor für Quarzerbe bei Diamant-, Volcanite- und Netherit-Veredelungen. | Smithing-Mixin und Ausrüstungskomponenten |
@@ -144,7 +144,6 @@ Jeder Schalter hat den Standardwert `true`. Setze ihn auf `false`, um das Featur
 | Schlüssel | Standard | Bereich | Effekt | Umsetzung |
 | --- | --- | --- | --- | --- |
 | `persistent` | `true` | Boolean | Entfernt den Vanilla-Despawn-Timer gewöhnlicher Endermiten. | Endermiten-Mixin |
-| `nestSpawnChance` | `0.05` | `0`–`1` | Chance auf eine Endermite beim Öffnen eines geschlossenen Nests. | Blockentität |
 | `nestEyeAverageTicks` | `12000` | `0`–`1200000` | Mittlere Wartezeit für die Augenumwandlung pro belegtem Slot und geladenem Nest in Ticks. `0` schaltet die Umwandlung aus. | Blockentität |
 
 ### `endPortal`

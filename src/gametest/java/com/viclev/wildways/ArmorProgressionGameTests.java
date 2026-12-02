@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.piglin.PiglinAi;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -38,12 +39,21 @@ public class ArmorProgressionGameTests {
 		helper.runAfterDelay(6, () -> {
 			helper.assertTrue(wearer.getArmorValue() == 19 && wearer.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 2,
 				"Volcanite must equip with 19 armor and 2 toughness");
+			wearer.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.IRON_HELMET));
+			wearer.setItemSlot(EquipmentSlot.CHEST, new ItemStack(Items.IRON_CHESTPLATE));
+			wearer.setItemSlot(EquipmentSlot.LEGS, new ItemStack(Items.IRON_LEGGINGS));
+			wearer.setItemSlot(EquipmentSlot.FEET, new ItemStack(Items.IRON_BOOTS));
+		});
+		helper.runAfterDelay(8, () -> {
+			helper.assertTrue(wearer.getArmorValue() == 15 && wearer.getAttributeValue(Attributes.ARMOR_TOUGHNESS) == 0,
+				"Iron must equip with 15 armor and no toughness");
 			helper.succeed();
 		});
 	}
 
 	@GameTest
 	public void armorHeritageSurvivesBothRoutesAndGoldGivesMoreToughness(GameTestHelper helper) {
+		var wearer = helper.spawn(EntityTypes.ARMOR_STAND, new BlockPos(1, 1, 1));
 		for (Item template : List.of(ProgressionItems.REFINEMENT_DIAMOND, ProgressionItems.REFINEMENT_VOLCANITE)) {
 			ItemStack quartz = this.refine(helper, new ItemStack(ProgressionItems.QUARTZ_CHESTPLATE), template, ItemStack.EMPTY);
 			ItemStack amethyst = this.refine(helper, new ItemStack(ProgressionItems.AMETHYST_CHESTPLATE), template, ItemStack.EMPTY);
@@ -52,6 +62,10 @@ public class ArmorProgressionGameTests {
 			Item upperTier = volcanite ? ModItems.VOLCANITE_CHESTPLATE : Items.DIAMOND_CHESTPLATE;
 			helper.assertTrue(quartz.is(upperTier) && amethyst.is(upperTier) && gold.is(upperTier), "Refinements must produce the selected tier");
 			this.assertHeritage(helper, quartz, amethyst, gold, volcanite ? 1 : 2, volcanite);
+			wearer.setItemSlot(EquipmentSlot.CHEST, amethyst);
+			helper.assertFalse(PiglinAi.isWearingSafeArmor(wearer), "Amethyst heritage alone must not pacify Piglins");
+			wearer.setItemSlot(EquipmentSlot.CHEST, gold);
+			helper.assertTrue(PiglinAi.isWearingSafeArmor(wearer), "Gold heritage armor must pacify Piglins");
 
 			ItemStack ingot = new ItemStack(Items.NETHERITE_INGOT);
 			Item upgrade = Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE;
@@ -61,6 +75,8 @@ public class ArmorProgressionGameTests {
 			helper.assertTrue(netheriteQuartz.is(Items.NETHERITE_CHESTPLATE) && netheriteAmethyst.is(Items.NETHERITE_CHESTPLATE)
 				&& netheriteGold.is(Items.NETHERITE_CHESTPLATE), "Both branches must upgrade to Netherite");
 			this.assertHeritage(helper, netheriteQuartz, netheriteAmethyst, netheriteGold, volcanite ? 2.5 : 3, volcanite);
+			wearer.setItemSlot(EquipmentSlot.CHEST, netheriteGold);
+			helper.assertTrue(PiglinAi.isWearingSafeArmor(wearer), "Netherite with Gold heritage must pacify Piglins");
 		}
 		helper.succeed();
 	}
@@ -82,7 +98,7 @@ public class ArmorProgressionGameTests {
 			&& this.modifier(amethyst, Attributes.ARMOR_TOUGHNESS) == goldToughness - 0.5,
 			"The upgrade route and Gold heritage must determine the equipped toughness");
 		for (ItemStack stack : List.of(quartz, amethyst, gold)) {
-			helper.assertTrue(this.modifier(stack, Attributes.BLOCK_INTERACTION_RANGE) == (volcanite ? 0.25 : 0),
+			helper.assertTrue(this.modifier(stack, Attributes.BLOCK_INTERACTION_RANGE) == (volcanite ? 0.20 : 0),
 				"Volcanite block reach must carry through to Netherite regardless of material heritage");
 		}
 	}

@@ -46,6 +46,11 @@ public final class ModLootTables {
 			if (id.getNamespace().equals("minecraft") || path.startsWith("chests/")) {
 				drops.removeIf(stack -> !FeatureState.itemAvailable(stack) && !path.startsWith("blocks/"));
 			}
+			if (id.getNamespace().equals("minecraft") && path.startsWith("chests/")) {
+				drops.removeIf(stack -> (ProgressionItems.GOLD_SET.contains(stack.getItem())
+					|| ProgressionItems.GOLD_TOOLS.contains(stack.getItem()) || stack.is(Items.GOLDEN_SPEAR))
+					&& context.getRandom().nextBoolean());
+			}
 			if (!WildwaysFeature.ENCHANTING.enabled() && id.getNamespace().equals(Wildways.MOD_ID)
 				&& (path.startsWith("chests/dungeon_")
 				|| path.equals("chests/monument_supply"))) {

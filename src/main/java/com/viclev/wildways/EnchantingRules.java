@@ -74,9 +74,10 @@ public final class EnchantingRules {
 	}
 
 	public static int repairCost(ItemStack target) {
-		return Math.max(1, target.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream()
+		int baseCost = Math.max(1, target.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).entrySet().stream()
 			.mapToInt(entry -> isPrecious(entry.getKey()) ? Math.max(3, entry.getIntValue()) : entry.getIntValue())
 			.max().orElse(1));
+		return ProgressionItems.isToolEquipment(target.getItem()) ? 2 * baseCost : baseCost;
 	}
 
 }

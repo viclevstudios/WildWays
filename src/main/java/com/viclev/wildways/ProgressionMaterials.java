@@ -45,13 +45,14 @@ public final class ProgressionMaterials {
 	public static final float SHOVEL_ATTACK_SPEED = -3.0F;
 	public static final float HOE_ATTACK_SPEED = 0.0F;
 	public static final float AMETHYST_ATTACK_SPEED_BONUS = 0.2F;
-	public static final double AMETHYST_SPEED_PER_PIECE = 0.0025;
+	public static final double AMETHYST_SPEED_PER_PIECE = 0.003;
 	public static final double AMETHYST_CLIMB_SPEED_MULTIPLIER = 1.25;
 	public static final float QUARTZ_HERITAGE_DURABILITY_MULTIPLIER = WildwaysConfig.QUARTZ_HERITAGE_MULTIPLIER.get();
 	public static final double ARMOR_TOUGHNESS_PENALTY = 0.5;
 	public static final double ATTACK_DAMAGE_PENALTY = 0.10;
 	public static final float MINING_SPEED_PENALTY = 0.5F;
 	public static final double VOLCANITE_RANGE_PER_PIECE = 0.25;
+	public static final double VOLCANITE_ARMOR_RANGE_PER_PIECE = 0.20;
 
 	public static final TagKey<Item> REPAIRS_QUARTZ = itemTag("repairs_quartz_equipment");
 	public static final TagKey<Item> REPAIRS_AMETHYST = itemTag("repairs_amethyst_equipment");

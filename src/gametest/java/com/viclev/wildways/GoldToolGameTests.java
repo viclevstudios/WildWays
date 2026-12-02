@@ -167,6 +167,7 @@ public class GoldToolGameTests {
 		this.assertCopperMiningSpeed(helper, Items.COPPER_SHOVEL, Blocks.DIRT, Blocks.OAK_LOG);
 		this.assertCopperMiningSpeed(helper, Items.COPPER_HOE, Blocks.HAY_BLOCK, Blocks.DIRT);
 		var copperSword = new ItemStack(Items.COPPER_SWORD);
+		helper.assertValueEqual(copperSword.getMaxDamage(), 50, "Copper sword durability");
 		var goldSword = new ItemStack(Items.GOLDEN_SWORD);
 		for (Block block : List.of(Blocks.COBWEB, Blocks.BAMBOO, Blocks.STONE)) {
 			helper.assertTrue(copperSword.getDestroySpeed(block.defaultBlockState()) == goldSword.getDestroySpeed(block.defaultBlockState()),
@@ -177,6 +178,7 @@ public class GoldToolGameTests {
 
 	private void assertCopperMiningSpeed(GameTestHelper helper, Item item, Block effective, Block ineffective) {
 		var stack = new ItemStack(item);
+		helper.assertValueEqual(stack.getMaxDamage(), 50, item + " durability");
 		helper.assertTrue(stack.getDestroySpeed(effective.defaultBlockState()) == ToolMaterial.GOLD.speed()
 			&& stack.getDestroySpeed(ineffective.defaultBlockState()) == 1,
 			item + " must get Vanilla Gold speed on its effective blocks only");

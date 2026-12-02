@@ -52,15 +52,16 @@ public final class WildwaysChestLootProvider extends SimpleFabricLootTableSubPro
 	public void generate(BiConsumer<ResourceKey<LootTable>, LootTable.Builder> exporter) {
 		exporter.accept(QUARANTINE_GROUNDS_ANCHOR, LootTable.lootTable()
 			.withPool(weightedPool(4, 8,
-				entry(Items.IRON_NUGGET, 10, 1, 2),
+				entry(Items.IRON_NUGGET, 6, 1, 2),
+				entry(Items.GOLD_NUGGET, 6, 1, 2),
 				entry(Items.BREAD, 6, 1, 2),
 				entry(Items.BAKED_POTATO, 6, 1, 2),
 				entry(Items.GOLDEN_CARROT, 4, 1, 2),
 				entry(ModItems.ENDERMITE_SHELL, 4),
-				entry(Items.LANTERN, 3),
+				entry(Items.LANTERN, 4),
 				entry(Items.BUNDLE, 2),
 				entry(Items.BUCKET, 2)))
-			.withPool(weightedPool(2, 4,
+			.withPool(weightedPool(2, 3,
 				entry(Items.ENDER_PEARL, 1),
 				entry(Items.EMERALD, 1, 1, 2),
 				entry(Items.IRON_INGOT, 2, 1, 2))));
@@ -130,7 +131,7 @@ public final class WildwaysChestLootProvider extends SimpleFabricLootTableSubPro
 			enchantments.getOrThrow(Enchantments.POWER)
 		));
 		exporter.accept(QUARANTINE_GROUNDS_SECRET, LootTable.lootTable()
-			.withPool(LootPool.lootPool().add(entry(Items.BOOK, 1)
+			.withPool(LootPool.lootPool().setRolls(ContextIntProviders.between(0, 1)).add(entry(Items.BOOK, 1)
 				.apply(EnchantRandomlyFunction.randomEnchantment().withOneOf(nestBooks))))
 			.withPool(weightedPool(5, 8,
 				entry(Items.ENDER_PEARL, 8),

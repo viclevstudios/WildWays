@@ -106,7 +106,9 @@ final class QuestBookItem extends Item {
 		if (quest == null || !QuestAvailability.available(quest, player.level())) {
 			return 0;
 		}
-		if (!player.getInventory().contains(stack -> stack.is(ModItems.QUEST_BOOK))) {
+		var holder = player.level().getServer().getAdvancements().get(advancement);
+		boolean completed = holder != null && player.getAdvancements().getOrStartProgress(holder).isDone();
+		if (!completed && !player.getInventory().contains(stack -> stack.is(ModItems.QUEST_BOOK))) {
 			throw BOOK_REQUIRED.create();
 		}
 		if (!ServerPlayNetworking.canSend(player, QuestGuide.OpenQuest.TYPE)) {

@@ -88,7 +88,7 @@ public class BookLootGameTests {
 	}
 
 	@GameTest
-	public void quarantineNestContainsExactlyOneCommonBook(GameTestHelper helper) {
+	public void quarantineNestRollsAnOptionalCommonBook(GameTestHelper helper) {
 		LootParams params = new LootParams.Builder(helper.getLevel())
 			.withParameter(LootContextParams.ORIGIN, Vec3.atCenterOf(helper.absolutePos(BlockPos.ZERO)))
 			.create(LootContextParamSets.CHEST);
@@ -97,14 +97,17 @@ public class BookLootGameTests {
 			Enchantments.EFFICIENCY, Enchantments.FORTUNE, Enchantments.SILK_TOUCH,
 			Enchantments.SHARPNESS, Enchantments.POWER);
 		Set<ResourceKey<Enchantment>> seen = new HashSet<>();
-		for (int seed = 0; seed < 200; seed++) {
-			var drops = nest.getRandomItems(params, RandomSource.create(seed));
+		RandomSource random = RandomSource.create(42);
+		boolean sawNestWithoutBook = false;
+		for (int sample = 0; sample < 200; sample++) {
+			var drops = nest.getRandomItems(params, random);
 			int count = drops.stream().filter(stack -> stack.is(Items.ENCHANTED_BOOK))
 				.mapToInt(ItemStack::getCount).sum();
-			helper.assertTrue(count == 1, "A Quarantine Grounds nest must contain exactly one book");
+			helper.assertTrue(count <= 1, "A Quarantine Grounds nest must contain at most one book");
+			sawNestWithoutBook |= count == 0;
 			int eyes = drops.stream().filter(stack -> stack.is(ModItems.LOST_EYE)).mapToInt(ItemStack::getCount).sum();
 			helper.assertTrue(eyes == 1, "A Quarantine Grounds nest must contain exactly one Lost Eye");
-			int normalRolls = drops.size() - 2;
+			long normalRolls = drops.size() - count - eyes;
 			helper.assertTrue(normalRolls >= 5 && normalRolls <= 8,
 				"A Quarantine Grounds nest must roll five to eight normal loot stacks");
 			for (ItemStack stack : drops) {
@@ -127,6 +130,7 @@ public class BookLootGameTests {
 				helper.assertTrue(permitted, "Nest loot must stay inside the seven-book whitelist");
 			}
 		}
+		helper.assertTrue(sawNestWithoutBook, "Some nests must generate without a book");
 		helper.assertTrue(seen.equals(allowed), "All seven common books must be reachable");
 		helper.succeed();
 	}

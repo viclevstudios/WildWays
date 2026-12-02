@@ -141,8 +141,6 @@ public final class WildwaysConfig {
 
 	public static final Setting<Boolean> PERSISTENT_ENDERMITES =
 		booleanSetting("endermites", "persistent", true);
-	public static final Setting<Float> NEST_SPAWN_CHANCE =
-		floatSetting("endermites", "nestSpawnChance", 0.05F, 0, 1);
 	public static final Setting<Integer> NEST_EYE_AVERAGE_TICKS =
 		integerSetting("endermites", "nestEyeAverageTicks", 12000, 0, 1200000);
 

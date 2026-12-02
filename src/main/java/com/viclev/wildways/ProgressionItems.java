@@ -211,7 +211,7 @@ public final class ProgressionItems {
 		}
 		if (volcanite) {
 			attributes = attributes.withModifierAdded(Attributes.BLOCK_INTERACTION_RANGE,
-				new AttributeModifier(Wildways.id("volcanite_block_range_" + type.getName()), ProgressionMaterials.VOLCANITE_RANGE_PER_PIECE, AttributeModifier.Operation.ADD_VALUE), slot);
+				new AttributeModifier(Wildways.id("volcanite_block_range_" + type.getName()), ProgressionMaterials.VOLCANITE_ARMOR_RANGE_PER_PIECE, AttributeModifier.Operation.ADD_VALUE), slot);
 		}
 		return properties.attributes(attributes);
 	}

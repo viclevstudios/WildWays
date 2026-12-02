@@ -5,10 +5,7 @@
       "conditions": {
         "items": [
           {
-            "items": [
-              "wildways:eye_of_volcanite",
-              "wildways:attuned_eye_of_volcanite"
-            ]
+            "items": "wildways:eye_of_volcanite"
           }
         ]
       }

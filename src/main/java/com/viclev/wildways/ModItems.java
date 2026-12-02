@@ -7,6 +7,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.MapItem;
 import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.component.MapDecorations;
@@ -71,14 +72,14 @@ public final class ModItems {
 	public static final PortalEyeItem ENCHANTED_EYE = portalEye(ModItemIds.ENCHANTED_EYE, true);
 	public static final PortalEyeItem EYE_OF_ENDERMITES = portalEye(ModItemIds.EYE_OF_ENDERMITES, false);
 	public static final PortalEyeItem EYE_OF_SULFUR = portalEye(ModItemIds.EYE_OF_SULFUR, false);
-	public static final Item EYE_OF_VOLCANITE = register(ModItemIds.EYE_OF_VOLCANITE, Item::new, new Item.Properties().stacksTo(16).fireResistant());
+	public static final Item EYE_OF_VOLCANITE = register(ModItemIds.EYE_OF_VOLCANITE, Item::new, new Item.Properties().fireResistant());
 	public static final PortalEyeItem ATTUNED_EYE_OF_VOLCANITE = register(
 		ModItemIds.ATTUNED_EYE_OF_VOLCANITE,
 		properties -> new PortalEyeItem(properties, false),
-		new Item.Properties().stacksTo(16).fireResistant()
+		new Item.Properties().fireResistant()
 	);
-	public static final Item AWKWARD_EYE = register(ModItemIds.AWKWARD_EYE, Item::new, new Item.Properties().stacksTo(16));
-	public static final Item THICK_EYE = register(ModItemIds.THICK_EYE, Item::new, new Item.Properties().stacksTo(16));
+	public static final Item AWKWARD_EYE = register(ModItemIds.AWKWARD_EYE, Item::new, new Item.Properties());
+	public static final Item THICK_EYE = register(ModItemIds.THICK_EYE, Item::new, new Item.Properties());
 
 	public static final List<PortalEyeItem> PORTAL_EYES = List.of(
 		EYE_OF_ICE,
@@ -115,8 +116,8 @@ public final class ModItems {
 			key,
 			properties -> new PortalEyeItem(properties, requiresEnchantment),
 			requiresEnchantment
-				? new Item.Properties().stacksTo(16).enchantable(10)
-				: new Item.Properties().stacksTo(16)
+				? new Item.Properties().enchantable(10)
+				: new Item.Properties()
 		);
 	}
 
@@ -135,8 +136,8 @@ public final class ModItems {
 
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.INGREDIENTS)
 			.register(output -> {
-				output.accept(RAW_VOLCANITE);
-				output.accept(VOLCANITE);
+				output.insertAfter(Items.RAW_GOLD, RAW_VOLCANITE);
+				output.insertAfter(Items.GOLD_INGOT, VOLCANITE);
 				output.accept(ENDERMITE_SHELL);
 				output.accept(AWKWARD_EYE);
 				output.accept(THICK_EYE);
@@ -147,9 +148,7 @@ public final class ModItems {
 			.register(output -> {
 				output.accept(QUEST_BOOK);
 				output.accept(BIOME_COMPASS);
-				output.accept(BEETROOT_DOUGH);
-				output.accept(CANDIED_BAIT);
-				output.accept(AMETHYST_BLINKER);
+				output.insertAfter(Items.FISHING_ROD, BEETROOT_DOUGH, CANDIED_BAIT, AMETHYST_BLINKER);
 			});
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.COMBAT)
 			.register(output -> {

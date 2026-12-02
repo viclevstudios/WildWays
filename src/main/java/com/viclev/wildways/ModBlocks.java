@@ -7,6 +7,7 @@ import net.minecraft.references.BlockItemId;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -98,16 +99,17 @@ public final class ModBlocks {
 
 	public static void initialize() {
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.NATURAL_BLOCKS)
-			.register(output -> output.accept(VOLCANITE_ORE));
+			.register(output -> output.insertAfter(Items.NETHER_GOLD_ORE, VOLCANITE_ORE));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.FUNCTIONAL_BLOCKS)
 			.register(output -> {
-				output.accept(ENDERMITE_BOX);
-				output.accept(LIGHT_SENSOR);
+				output.insertAfter(Items.SHULKER_BOX, ENDERMITE_BOX);
+				output.insertAfter(Items.REDSTONE_LAMP, LIGHT_SENSOR);
 			});
+		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.REDSTONE_BLOCKS)
+			.register(output -> output.insertAfter(Items.DAYLIGHT_DETECTOR, LIGHT_SENSOR));
 		CreativeModeTabEvents.modifyOutputEvent(CreativeModeTabs.BUILDING_BLOCKS)
 			.register(output -> {
-				output.accept(RAW_VOLCANITE_BLOCK);
-				output.accept(VOLCANITE_BLOCK);
+				output.insertAfter(Items.GOLD_BLOCK, RAW_VOLCANITE_BLOCK, VOLCANITE_BLOCK);
 				output.accept(ENDERMITE_BRICKS);
 				output.accept(ENDERMITE_BRICK_WALL);
 				output.accept(ENDERMITE_BRICK_STAIRS);

@@ -48,7 +48,7 @@ final class QuestAvailability {
 			case "stack_potions" -> WildwaysConfig.POTION_STACK_SIZE.get() >= 8;
 			case "brew_supreme", "drink_supreme" -> SUPREME.enabled();
 			case "brew_fatal", "use_fatal" -> FATAL.enabled();
-			case "eye_of_volcanite" -> PortalEyeManager.eyeAvailable(ModItems.ATTUNED_EYE_OF_VOLCANITE);
+			case "eye_of_volcanite", "attuned_eye_of_volcanite" -> PortalEyeManager.eyeAvailable(ModItems.ATTUNED_EYE_OF_VOLCANITE);
 			case "eye_of_the_creaking" -> PortalEyeManager.eyeAvailable(ModItems.EYE_OF_THE_CREAKING);
 			case "collect_portal_eyes", "activate_end_portal" -> END.enabled();
 			case "find_sculk_wither_skull" -> WITHER_SKULLS.enabled() && WildwaysConfig.ANCIENT_CITY_SKULLS.get();

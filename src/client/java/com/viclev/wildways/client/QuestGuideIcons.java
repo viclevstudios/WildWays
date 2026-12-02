@@ -3,6 +3,7 @@ package com.viclev.wildways.client;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import com.viclev.wildways.ModPotions;
 import com.viclev.wildways.Wildways;
 import java.io.IOException;
 import java.util.HashMap;
@@ -15,6 +16,9 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.PotionContents;
 import org.jspecify.annotations.Nullable;
 
 final class QuestGuideIcons {
@@ -31,7 +35,11 @@ final class QuestGuideIcons {
 
 	static Icon icon(String key, Item fallback) {
 		Icon override = overrides.get(key);
-		return override == null ? new Icon(fallback, null) : override;
+		if (override != null) return override;
+		if (key.equals("quest.brew_unease")) {
+			return new Icon(PotionContents.createItemStack(Items.POTION, ModPotions.UNEASE), null);
+		}
+		return new Icon(fallback.getDefaultInstance(), null);
 	}
 
 	private static void reload(ResourceManager resources) {
@@ -70,15 +78,15 @@ final class QuestGuideIcons {
 		if (texture) {
 			return resources.getResource(id).isPresent() ? new Icon(null, id) : null;
 		}
-		return BuiltInRegistries.ITEM.getOptional(id).map(item -> new Icon(item, null)).orElse(null);
+		return BuiltInRegistries.ITEM.getOptional(id).map(item -> new Icon(item.getDefaultInstance(), null)).orElse(null);
 	}
 
-	record Icon(@Nullable Item item, @Nullable Identifier texture) {
+	record Icon(@Nullable ItemStack stack, @Nullable Identifier texture) {
 		void draw(GuiGraphicsExtractor graphics, int x, int y) {
 			if (this.texture != null) {
 				graphics.blit(this.texture, x, y, x + 16, y + 16, 0, 1, 0, 1);
-			} else if (this.item != null) {
-				graphics.item(this.item.getDefaultInstance(), x, y);
+			} else if (this.stack != null) {
+				graphics.item(this.stack, x, y);
 			}
 		}
 	}
